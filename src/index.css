@@ -354,7 +354,7 @@ textarea.input { resize: vertical; min-height: 4rem; line-height: 1.5; }
 }
 
 /* The page behind the stages takes its color from the painting on screen */
-.day-band { --day-pin: calc(max(52svh, 11rem) + 4.25rem); background: linear-gradient(to bottom, var(--color-surface) 0, var(--day-tint) 9rem); }
+.day-band { --day-pin: max(calc(100svh - 5rem - 8.75rem), 15.25rem); background: linear-gradient(to bottom, var(--color-surface) 0, var(--day-tint) 9rem); }
 /* On desktop the painting's edges fade into that color instead of ending in a hard frame */
 @media (min-width: 1024px) {
   .day-scene {
@@ -369,3 +369,5 @@ textarea.input { resize: vertical; min-height: 4rem; line-height: 1.5; }
 /* On phones the pinned buttons and painting cover the text that scrolls under them */
 .day-pin { background: var(--day-tint); }
 @media (min-width: 1024px) { .day-pin { background: transparent; } }
+
+@media (min-width: 768px) { .day-band { --day-pin: max(calc(100svh - 6rem - 8.75rem), 15.25rem); } }

@@ -233,7 +233,7 @@ export default function DayAtSea() {
           </ul>
         </nav>
         <div
-          className="day-scene relative h-[max(52svh,11rem)] lg:h-[min(36rem,calc(100vh-17rem))] overflow-hidden bg-[#cfe0df]"
+          className="day-scene relative h-[calc(var(--day-pin)-4.25rem)] lg:h-[min(36rem,calc(100vh-17rem))] overflow-hidden bg-[#cfe0df]"
           aria-hidden="true"
         >
           <div className="absolute inset-x-0 top-0" style={{ height: `${HORIZON}%` }}>
@@ -299,7 +299,7 @@ export default function DayAtSea() {
               key={s.key}
               id={s.key}
               ref={(el) => { blocks.current[i] = el }}
-              className="flex flex-col justify-start lg:justify-center pt-6 pb-6 lg:py-0 min-h-[calc(100svh-5rem-var(--day-pin))] lg:min-h-[70vh] scroll-mt-[calc(5rem+var(--day-pin))] md:scroll-mt-[calc(6rem+var(--day-pin))] lg:scroll-mt-[20vh]"
+              className="flex flex-col justify-start lg:justify-center pt-5 pb-6 lg:py-0 min-h-[13rem] lg:min-h-[70vh] scroll-mt-[calc(5rem+var(--day-pin))] md:scroll-mt-[calc(6rem+var(--day-pin))] lg:scroll-mt-[20vh]"
             >
               <p className="flex flex-wrap items-center gap-x-3 gap-y-2 font-label text-xs uppercase tracking-[0.14em] text-on-surface-variant">
                 <span>{s.time}</span>

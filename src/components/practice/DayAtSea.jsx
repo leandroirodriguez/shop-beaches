@@ -141,8 +141,13 @@ export default function DayAtSea() {
         stage = goal
       } else {
         const dt = Math.min(64, last ? now - last : 16)
-        shown += (target - shown) * (1 - Math.exp(-dt / 110))
-        stage += (goal - stage) * (1 - Math.exp(-dt / 190))
+        shown += (target - shown) * (1 - Math.exp(-dt / 260))
+        // The paintings change at a steady, limited pace however fast the
+        // page is scrolled: about a second per stage, a little quicker when
+        // several stages are skipped at once so the scene never lags far behind.
+        const gap = goal - stage
+        const step = (dt / 1000) * Math.max(1, Math.abs(gap))
+        stage += Math.max(-step, Math.min(step, gap))
         if (Math.abs(target - shown) < 0.002) shown = target
         if (Math.abs(goal - stage) < 0.004) stage = goal
       }
@@ -299,7 +304,7 @@ export default function DayAtSea() {
               key={s.key}
               id={s.key}
               ref={(el) => { blocks.current[i] = el }}
-              className="flex flex-col justify-start lg:justify-center pt-5 pb-6 lg:py-0 min-h-[13rem] lg:min-h-[70vh] scroll-mt-[calc(5rem+var(--day-pin))] md:scroll-mt-[calc(6rem+var(--day-pin))] lg:scroll-mt-[20vh]"
+              className="flex flex-col justify-start lg:justify-center pt-5 pb-6 lg:py-0 min-h-[17rem] lg:min-h-[70vh] scroll-mt-[calc(5rem+var(--day-pin))] md:scroll-mt-[calc(6rem+var(--day-pin))] lg:scroll-mt-[20vh]"
             >
               <p className="flex flex-wrap items-center gap-x-3 gap-y-2 font-label text-xs uppercase tracking-[0.14em] text-on-surface-variant">
                 <span>{s.time}</span>

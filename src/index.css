@@ -354,7 +354,7 @@ textarea.input { resize: vertical; min-height: 4rem; line-height: 1.5; }
 }
 
 /* The page behind the stages takes its color from the painting on screen */
-.day-band { --day-pin: calc(max(34svh, 13rem) + 4.25rem); background: linear-gradient(to bottom, var(--color-surface) 0, var(--day-tint) 9rem); }
+.day-band { --day-pin: calc(max(52svh, 11rem) + 4.25rem); background: linear-gradient(to bottom, var(--color-surface) 0, var(--day-tint) 9rem); }
 /* On desktop the painting's edges fade into that color instead of ending in a hard frame */
 @media (min-width: 1024px) {
   .day-scene {

@@ -95,6 +95,8 @@ export default function DayAtSea() {
   const blocks = useRef([])
   const layers = useRef({ sky: [], sea: [], wave: [], sun: null, gold: null, band: null })
   const [active, setActive] = useState(0)
+  // Which descriptions are open on phones, where they start folded away
+  const [open, setOpen] = useState({})
 
   useEffect(() => {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -231,7 +233,7 @@ export default function DayAtSea() {
           </ul>
         </nav>
         <div
-          className="day-scene relative h-[max(34svh,13rem)] lg:h-[min(36rem,calc(100vh-17rem))] overflow-hidden bg-[#cfe0df]"
+          className="day-scene relative h-[max(52svh,11rem)] lg:h-[min(36rem,calc(100vh-17rem))] overflow-hidden bg-[#cfe0df]"
           aria-hidden="true"
         >
           <div className="absolute inset-x-0 top-0" style={{ height: `${HORIZON}%` }}>
@@ -297,7 +299,7 @@ export default function DayAtSea() {
               key={s.key}
               id={s.key}
               ref={(el) => { blocks.current[i] = el }}
-              className="flex flex-col justify-start lg:justify-center pt-9 pb-10 lg:py-0 min-h-[calc(100svh-5rem-var(--day-pin))] lg:min-h-[70vh] scroll-mt-[calc(5rem+var(--day-pin))] md:scroll-mt-[calc(6rem+var(--day-pin))] lg:scroll-mt-[20vh]"
+              className="flex flex-col justify-start lg:justify-center pt-6 pb-6 lg:py-0 min-h-[calc(100svh-5rem-var(--day-pin))] lg:min-h-[70vh] scroll-mt-[calc(5rem+var(--day-pin))] md:scroll-mt-[calc(6rem+var(--day-pin))] lg:scroll-mt-[20vh]"
             >
               <p className="flex flex-wrap items-center gap-x-3 gap-y-2 font-label text-xs uppercase tracking-[0.14em] text-on-surface-variant">
                 <span>{s.time}</span>
@@ -307,9 +309,34 @@ export default function DayAtSea() {
                   </span>
                 )}
               </p>
-              <h3 className="mt-3 font-headline text-[1.75rem] md:text-[2.25rem] leading-[1.15]">{s.label}</h3>
-              <p className={`${LEDE} mt-4 max-w-xl`}>{s.text}</p>
-              <p className="mt-5">
+              {/* On phones the painting takes most of the screen, so the
+                  description stays folded until the title is tapped */}
+              <h3 className="mt-1 lg:mt-3 font-headline text-[1.75rem] md:text-[2.25rem] leading-[1.15]">
+                <button
+                  type="button"
+                  aria-expanded={!!open[s.key]}
+                  aria-controls={`${s.key}-text`}
+                  onClick={() => setOpen((o) => ({ ...o, [s.key]: !o[s.key] }))}
+                  className="flex w-full items-center justify-between gap-4 min-h-11 text-left lg:cursor-text lg:select-text"
+                >
+                  <span>{s.label}</span>
+                  <span
+                    aria-hidden="true"
+                    className={`lg:hidden shrink-0 grid place-items-center size-9 rounded-full border border-outline-variant bg-white/60 text-primary text-xl font-body leading-none transition-transform duration-300 ${open[s.key] ? 'rotate-45' : ''}`}
+                  >
+                    +
+                  </span>
+                </button>
+              </h3>
+              <div
+                id={`${s.key}-text`}
+                className={`grid transition-[grid-template-rows] duration-500 ease-out lg:grid-rows-[1fr] ${open[s.key] ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+              >
+                <div className="overflow-hidden">
+                  <p className={`${LEDE} pt-2 lg:pt-4 max-w-xl`}>{s.text}</p>
+                </div>
+              </div>
+              <p className="mt-1 lg:mt-5">
                 <ArrowLink href={s.href}>{s.cta}</ArrowLink>
               </p>
             </li>

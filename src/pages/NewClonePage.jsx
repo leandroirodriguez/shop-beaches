@@ -1,46 +1,45 @@
-// Hidden design prototype — reimagining of the practice's New Patients
-// page in the coastal palette and type system. Not linked from anywhere;
-// reachable only at /newclone.
+// New Patients page for the practice site. Also hosts the #appointment
+// section that every "Request an appointment" button points at.
 
 import { useEffect } from 'react'
-import Starfish from '../components/Starfish'
-import { PracticeHeader, PracticeFooter } from '../components/PracticeChrome'
+import { PracticePage, PageHero, Button, Split, Closing, Rise } from '../components/practice/kit'
+import { PHONE, TEXT, LEDE } from '../components/practice/tokens'
 
 const LIVE_NEW_PATIENTS = 'https://www.toplinemd.com/beaches-obgyn/new-patients/'
 
 const CONTACT_METHODS = [
   {
-    label: 'Call Us',
-    value: '(904) 241-9775',
-    href: 'tel:9042419775',
-    text: 'Speak with our front desk during office hours to schedule your first visit.',
+    label: 'Call',
+    value: PHONE.label,
+    href: PHONE.href,
+    text: 'Our front desk schedules first visits during office hours.',
   },
   {
-    label: 'Text Us',
-    value: '(904) 441-6725',
-    href: 'sms:9044416725',
-    text: 'Send a text and we’ll reply through Klara, our HIPAA-compliant messaging platform.',
+    label: 'Text',
+    value: TEXT.label,
+    href: TEXT.href,
+    text: 'We reply through Klara, our HIPAA-compliant messaging platform.',
   },
   {
-    label: 'Message Us',
-    value: 'Secure messaging',
+    label: 'Message',
+    value: 'Send a secure message',
     href: LIVE_NEW_PATIENTS,
-    text: 'Use the message widget on our site to reach the team — no phone call needed.',
+    text: 'Use the message button on our site. No phone call needed.',
   },
 ]
 
 const VISIT_STEPS = [
   {
-    title: 'Complete your forms ahead of time',
-    text: 'Download the new patient package below and fill it out at home, where your records and medication lists are handy.',
+    title: 'Fill out your forms at home',
+    text: 'Download the new patient package below and complete it where your records and medication list are close by.',
   },
   {
-    title: 'Arrive 15–20 minutes early',
-    text: 'A little cushion lets us verify your information and get you back to the exam room on schedule.',
+    title: 'Arrive 15 to 20 minutes early',
+    text: 'That gives us time to verify your information and start your visit on schedule.',
   },
   {
     title: 'Bring your previous records',
-    text: 'Prior medical records help your physician understand your history from the very first visit.',
+    text: 'Prior medical records give your physician your history at the first visit.',
   },
 ]
 
@@ -49,10 +48,10 @@ const VISIT_STEPS = [
 // spelling 404s).
 const FORMS_BASE = 'https://www.toplinemd.com/beaches-obgyn/wp-content/uploads/sites/166/2021/06'
 const FORMS = [
-  { name: 'Beaches OBGYN New Patient Package', note: 'The complete intake packet for your first visit.', href: `${FORMS_BASE}/New-Patient-Package-1.pdf` },
+  { name: 'New Patient Package', note: 'The complete intake packet for your first visit.', href: `${FORMS_BASE}/New-Patient-Package-1.pdf` },
   { name: 'Medical Records Release Authorization', note: 'Lets us request records from your previous providers.', href: `${FORMS_BASE}/Medical-Records-Relase.pdf` },
-  { name: 'Minor Consent Form', note: 'Required for patients under age 18.', href: `${FORMS_BASE}/Minor-Consent.pdf` },
-  { name: 'Baptist Medical Center Beaches Campus Map', note: 'Find your way around the hospital campus.', href: `${FORMS_BASE}/bchCampusMap.pdf` },
+  { name: 'Minor Consent Form', note: 'Required for patients under 18.', href: `${FORMS_BASE}/Minor-Consent.pdf` },
+  { name: 'Baptist Medical Center Beaches Campus Map', note: 'Where to park and enter at the hospital.', href: `${FORMS_BASE}/bchCampusMap.pdf` },
   { name: 'Privacy Notice', note: 'How your health information is protected and used.', href: `${FORMS_BASE}/Privacy-Notice.pdf` },
 ]
 
@@ -69,129 +68,92 @@ export default function NewClonePage() {
   }, [])
 
   return (
-    <div className="text-on-surface">
-      <PracticeHeader />
+    <PracticePage>
+      <PageHero
+        title="New patients"
+        lede="Call, text or message us to book your first visit at our Jacksonville Beach obstetrics and gynecology practice. Fill out your forms at home and bring them with you."
+      >
+        <Button href="#appointment" className="w-full sm:w-auto">Request an appointment</Button>
+      </PageHero>
 
-      {/* ---------- Hero ---------- */}
-      <section className="relative overflow-hidden glass-band">
-        <Starfish className="absolute -top-24 -right-24 w-96 h-96 text-primary-fixed-dim opacity-10 rotate-12 pointer-events-none" />
-        <div className="max-w-[1240px] mx-auto px-5 md:px-10 py-24 md:py-36">
-          <p className="font-label text-xs tracking-[0.25em] uppercase text-secondary mb-6">
-            New Patients
+      <Split
+        id="appointment"
+        title="Request an appointment"
+        intro={
+          <p>
+            Messages sent on weekdays are usually answered the same day.
+            Weekend messages are returned Monday morning.
           </p>
-          <h1 className="font-headline text-4xl md:text-6xl leading-[1.08] max-w-3xl">
-            Welcome. We&rsquo;re always happy to meet new patients.
-          </h1>
-          <p className="mt-8 text-on-surface-variant md:text-lg leading-relaxed max-w-2xl">
-            Joining our Jacksonville Beach obstetrics and gynecology practice
-            is simple — reach out however you prefer, complete your forms at
-            home, and we&rsquo;ll take care of the rest.
-          </p>
-          <a
-            href="#appointment"
-            className="mt-10 inline-block font-label text-xs tracking-[0.2em] uppercase bg-primary text-on-primary px-8 py-4 rounded-full shadow-lift hover:bg-primary-container hover:text-on-primary-container transition"
-          >
-            Request an Appointment
-          </a>
-        </div>
-      </section>
-
-      {/* ---------- Request an appointment ---------- */}
-      <section id="appointment" className="max-w-[1240px] mx-auto px-5 md:px-10 py-24 md:py-32">
-        <p className="font-label text-xs tracking-[0.25em] uppercase text-secondary mb-5">Request an Appointment</p>
-        <h2 className="font-headline text-3xl md:text-5xl leading-[1.15] max-w-2xl">
-          Three easy ways to reach us.
-        </h2>
-        <div className="mt-14 grid md:grid-cols-3 gap-5">
-          {CONTACT_METHODS.map(m => (
-            <a
-              key={m.label}
-              href={m.href}
-              className="group card-soft p-8 md:p-10 hover:shadow-lift transition"
-            >
-              <p className="font-label text-[10px] tracking-[0.2em] uppercase text-secondary">{m.label}</p>
-              <p className="mt-3 font-headline text-2xl text-primary group-hover:underline">{m.value}</p>
-              <div className="w-8 h-px bg-secondary-fixed-dim my-4" />
-              <p className="text-sm text-on-surface-variant leading-relaxed">{m.text}</p>
-            </a>
+        }
+      >
+        <div className="border-b border-outline-variant">
+          {CONTACT_METHODS.map((m, i) => (
+            <Rise key={m.label} delay={i * 70} className="relative">
+              <span className="draw absolute inset-x-0 top-0 h-px bg-outline-variant" />
+              <a href={m.href} className="group grid grid-cols-[4.5rem_1fr_auto] items-baseline gap-x-4 py-6">
+                <span className="text-sm text-on-surface-variant">{m.label}</span>
+                <span>
+                  <span className="block font-headline text-2xl md:text-[1.75rem] leading-tight text-primary">
+                    <span className="link-draw">{m.value}</span>
+                  </span>
+                  <span className="mt-1.5 block text-on-surface-variant leading-relaxed">{m.text}</span>
+                </span>
+                <span aria-hidden="true" className="text-primary transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
+              </a>
+            </Rise>
           ))}
         </div>
-        <p className="mt-8 text-sm text-on-surface-variant max-w-2xl">
-          Messages sent on weekdays are typically answered the same day;
-          weekend messages are returned Monday morning. All messaging runs on
-          Klara, a HIPAA-compliant platform that keeps your information
-          private.
-        </p>
-      </section>
+      </Split>
 
-      {/* ---------- First visit ---------- */}
-      <section className="relative overflow-hidden glass-band">
-        <Starfish className="absolute -bottom-24 -left-24 w-80 h-80 text-primary-fixed-dim opacity-10 -rotate-12 pointer-events-none" />
-        <div className="max-w-[1240px] mx-auto px-5 md:px-10 py-24 md:py-32">
-          <p className="font-label text-xs tracking-[0.25em] uppercase text-secondary mb-5">Your First Visit</p>
-          <h2 className="font-headline text-3xl md:text-5xl leading-[1.15] max-w-2xl">
-            Three small steps before you arrive.
-          </h2>
-          <div className="mt-14 grid md:grid-cols-3 gap-x-12 gap-y-10">
-            {VISIT_STEPS.map((s, i) => (
-              <div key={s.title} className="border-t border-outline-variant/60 pt-7">
-                <span className="font-headline text-3xl text-secondary-fixed-dim">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <h3 className="mt-4 font-headline text-xl leading-snug">{s.title}</h3>
-                <p className="mt-3 text-sm md:text-base text-on-surface-variant leading-relaxed">{s.text}</p>
+      <Split
+        className="bg-surface-container-lowest border-y border-outline-variant/50"
+        title="Before your first visit"
+      >
+        <ol>
+          {VISIT_STEPS.map((s, i) => (
+            <Rise as="li" key={s.title} delay={i * 70} className="relative grid grid-cols-[2.5rem_1fr] gap-x-3 pt-6 pb-7">
+              <span className="draw absolute inset-x-0 top-0 h-px bg-outline-variant" />
+              <span className="font-headline text-2xl text-secondary" aria-hidden="true">{i + 1}</span>
+              <div>
+                <h3 className="font-headline text-xl md:text-[1.4rem] leading-snug">{s.title}</h3>
+                <p className="mt-2 text-on-surface-variant leading-relaxed">{s.text}</p>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
+            </Rise>
+          ))}
+        </ol>
+      </Split>
 
-      {/* ---------- Forms ---------- */}
-      <section className="max-w-[1240px] mx-auto px-5 md:px-10 py-24 md:py-32">
-        <p className="font-label text-xs tracking-[0.25em] uppercase text-secondary mb-5">New Patient Forms</p>
-        <h2 className="font-headline text-3xl md:text-5xl leading-[1.15] max-w-2xl">
-          Everything you need, ready to download.
-        </h2>
-        <div className="mt-14 grid md:grid-cols-2 gap-5">
-          {FORMS.map(f => (
-            <a
-              key={f.name}
-              href={f.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group flex items-center gap-6 card-soft p-7 hover:shadow-lift transition"
-            >
-              <span className="shrink-0 w-12 h-12 rounded-full bg-primary-container/60 text-primary flex items-center justify-center">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <Split title="Forms" intro={<p>Each opens as a PDF you can print or save.</p>}>
+        <div className="border-b border-outline-variant">
+          {FORMS.map((f, i) => (
+            <Rise key={f.name} delay={i * 50} className="relative">
+              <span className="draw absolute inset-x-0 top-0 h-px bg-outline-variant" />
+              <a
+                href={f.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center gap-5 py-5"
+              >
+                <span className="flex-1">
+                  <span className="block font-headline text-xl leading-snug"><span className="link-draw">{f.name}</span></span>
+                  <span className="mt-1 block text-sm text-on-surface-variant">{f.note}</span>
+                </span>
+                <svg
+                  width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"
+                  aria-hidden="true"
+                  className="shrink-0 text-primary transition-transform duration-300 group-hover:translate-y-0.5"
+                >
                   <path d="M12 4v12m0 0l-4-4m4 4l4-4M5 20h14" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-              </span>
-              <span>
-                <span className="block font-headline text-lg leading-snug group-hover:underline">{f.name}</span>
-                <span className="block mt-1 text-sm text-on-surface-variant">{f.note}</span>
-              </span>
-            </a>
+              </a>
+            </Rise>
           ))}
         </div>
-      </section>
+      </Split>
 
-      {/* ---------- Closing CTA ---------- */}
-      <section className="glass-band">
-        <div className="max-w-[1240px] mx-auto px-5 md:px-10 py-24 md:py-32 text-center">
-          <Starfish className="w-12 h-12 mx-auto mb-6 text-primary" />
-          <h2 className="font-headline text-3xl md:text-5xl leading-[1.15] max-w-2xl mx-auto">
-            We look forward to caring for you.
-          </h2>
-          <a
-            href="#appointment"
-            className="mt-10 inline-block font-label text-xs tracking-[0.2em] uppercase bg-primary text-on-primary px-8 py-4 rounded-full shadow-lift hover:bg-primary-container hover:text-on-primary-container transition"
-          >
-            Request an Appointment
-          </a>
-        </div>
-      </section>
-
-      <PracticeFooter />
-    </div>
+      <Closing title="Ready to book?" href="#appointment">
+        <p className={LEDE}>We are accepting new patients at both offices.</p>
+      </Closing>
+    </PracticePage>
   )
 }

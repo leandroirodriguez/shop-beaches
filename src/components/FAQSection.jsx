@@ -5,7 +5,8 @@
  * reasons: the answer text sits in the DOM even while collapsed, so crawlers
  * and language models read it without running our JavaScript; it opens and
  * closes with no JS at all; and the disclosure semantics come free, so no
- * aria-expanded wiring to get wrong.
+ * aria-expanded wiring to get wrong. The open/close easing is CSS only
+ * (.faq in index.css) and falls back to an instant toggle.
  *
  * Also emits FAQPage structured data. Google restricted FAQ rich results to
  * authoritative government and health sites back in 2023, so this is unlikely
@@ -17,16 +18,10 @@
  * metadata and is deliberately not rendered.
  */
 
-export default function FAQSection({
-  eyebrow = 'Common Questions',
-  heading,
-  intro,
-  items,
-  id = 'faq',
-  // Off where the neighbouring section is already a glass-band — two bands
-  // running together read as one and lose the boundary.
-  band = true,
-}) {
+import { Rise } from './practice/kit'
+import { WRAP, H2, LEDE } from './practice/tokens'
+
+export default function FAQSection({ heading, intro, items, id = 'faq' }) {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -38,30 +33,20 @@ export default function FAQSection({
   }
 
   return (
-    <section id={id} className={`scroll-mt-24 ${band ? 'glass-band' : ''}`}>
-      <div className="max-w-[1240px] mx-auto px-5 md:px-10 py-12 md:py-16">
-        <p className="font-label text-xs tracking-[0.25em] uppercase text-secondary mb-5">
-          {eyebrow}
-        </p>
-        <h2 className="font-headline text-3xl md:text-5xl leading-[1.15] max-w-2xl">
-          {heading}
-        </h2>
-        {intro && (
-          <p className="mt-7 text-on-surface-variant md:text-lg leading-relaxed max-w-2xl">
-            {intro}
-          </p>
-        )}
+    <section id={id} className="faq scroll-mt-28 bg-surface-container-lowest">
+      <div className={`${WRAP} py-14 md:py-24 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16`}>
+        <Rise className="lg:sticky lg:top-32 lg:self-start">
+          <h2 className={H2}>{heading}</h2>
+          {intro && <p className={`mt-5 md:mt-6 max-w-md ${LEDE}`}>{intro}</p>}
+        </Rise>
 
-        <div className="mt-12 max-w-3xl">
+        <div className="mt-8 lg:mt-0 border-b border-outline-variant">
           {items.map(item => (
-            <details
-              key={item.q}
-              className="group border-t border-outline-variant/60 last:border-b"
-            >
+            <details key={item.q} className="group border-t border-outline-variant">
               {/* list-none + the webkit rule remove the native disclosure
                   triangle in every browser we care about */}
-              <summary className="flex items-start gap-5 py-6 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-                <h3 className="flex-1 font-headline text-lg md:text-xl leading-snug group-hover:text-primary transition">
+              <summary className="flex items-start gap-5 py-5 md:py-6 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                <h3 className="flex-1 font-headline text-lg md:text-xl leading-snug transition-colors group-hover:text-primary">
                   {item.q}
                 </h3>
                 <svg
@@ -70,14 +55,14 @@ export default function FAQSection({
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="1.75"
+                  strokeWidth="1.5"
                   aria-hidden="true"
-                  className="mt-1 shrink-0 text-primary transition-transform duration-300 group-open:rotate-180"
+                  className="mt-1 shrink-0 text-primary transition-transform duration-300 group-open:rotate-45"
                 >
-                  <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M12 5v14M5 12h14" strokeLinecap="round" />
                 </svg>
               </summary>
-              <p className="pb-7 pr-10 text-on-surface-variant leading-relaxed">
+              <p className="pb-7 pr-2 md:pr-10 text-on-surface-variant leading-relaxed">
                 {item.a}
               </p>
             </details>

@@ -51,13 +51,13 @@ export const ROUTE_META = {
   '/mainclone': {
     title: 'Beaches OBGYN | Women’s Healthcare in Jacksonville Beach, FL',
     description:
-      'Obstetric and gynecologic care from Jacksonville Beach’s trusted physicians. Independent practice, deliveries at Baptist Beaches, 4.8 stars across 1,500+ reviews.',
+      'Physician-owned obstetrics and gynecology in Jacksonville Beach since 1997. Deliveries at Baptist Medical Center Beaches, two offices, 4.8 stars across 1,500+ Google reviews.',
   },
 
   '/obclone': {
     title: 'Obstetrics & Prenatal Care | Beaches OBGYN, Jacksonville Beach',
     description:
-      'Prenatal care and delivery at Baptist Medical Center Beaches. Meet your whole delivery team before the day arrives. Answers to common pregnancy questions.',
+      'Prenatal care and delivery at Baptist Medical Center Beaches. You meet every physician on the delivery team during your prenatal visits. Common pregnancy questions answered.',
   },
 
   '/gynclone': {
@@ -69,13 +69,13 @@ export const ROUTE_META = {
   '/misclone': {
     title: 'Minimally Invasive & Robotic Surgery | Beaches OBGYN',
     description:
-      'Laparoscopic, hysteroscopic and da Vinci robotic gynecologic surgery in Jacksonville Beach — smaller incisions, shorter recovery. Common questions answered.',
+      'Laparoscopic, hysteroscopic and da Vinci robotic gynecologic surgery in Jacksonville Beach, with smaller incisions and shorter recovery. Common questions answered.',
   },
 
   '/hrtclone': {
     title: 'Menopause & Hormone Health | Beaches OBGYN, Jacksonville Beach',
     description:
-      'Perimenopause, menopause and hormone replacement therapy in Jacksonville Beach. Is HRT safe? Who is a candidate? Straight answers from our physicians.',
+      'Perimenopause, menopause and hormone replacement therapy in Jacksonville Beach. Is HRT safe? Who is a candidate? Answers from our physicians.',
   },
 
   '/aboutclone': {
@@ -93,7 +93,7 @@ export const ROUTE_META = {
   '/contactclone': {
     title: 'Contact & Locations | Beaches OBGYN, Jacksonville Beach FL',
     description:
-      'Two offices serving the Jacksonville Beaches — Roberts Drive in Jacksonville Beach and RG Skinner Parkway in Jacksonville. Call (904) 241-9775.',
+      'Two offices: Roberts Drive in Jacksonville Beach and RG Skinner Parkway in Jacksonville. Call (904) 241-9775 or text (904) 441-6725.',
   },
 
   '/shop': {

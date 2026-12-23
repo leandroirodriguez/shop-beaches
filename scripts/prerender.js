@@ -18,9 +18,7 @@
  * sidesteps every hydration-mismatch class of bug for markup whose only job
  * is to be read by crawlers. The tradeoff is that the prerendered HTML is not
  * reused by the browser. If that ever shows up as a visible flash, switching
- * to hydrateRoot is the fix — but MainClonePage picks its reviews with
- * Math.random(), so that must be made deterministic first or hydration will
- * mismatch on every load.
+ * to hydrateRoot is the fix.
  */
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'

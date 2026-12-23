@@ -1,11 +1,10 @@
-// Hidden design prototype — a dedicated Hormone Health page covering
-// perimenopause, menopause, and sexual health. The live TopLine MD site
-// treats hormone replacement as a single line under GYN Services; this
-// gives it a page of its own. Reachable only at /hrtclone.
+// Hormone Health page: perimenopause, menopause and sexual health. The live
+// TopLine MD site treats hormone replacement as a single line under GYN
+// Services; this gives it a page of its own.
 
-import Starfish from '../components/Starfish'
 import FAQSection from '../components/FAQSection'
-import { PracticeHeader, PracticeFooter, APPOINTMENT_URL } from '../components/PracticeChrome'
+import { PracticePage, PageHero, HeroActions, Split, RuledList, Closing, Rise } from '../components/practice/kit'
+import { WRAP, H2 } from '../components/practice/tokens'
 import { HRT_FAQS } from '../content/faqs'
 
 // Verbatim from the practice's GYN Services page: the symptoms hormonal
@@ -22,223 +21,138 @@ const SYMPTOMS = [
 const STAGES = [
   {
     label: 'Perimenopause',
-    text: 'The years before your last period, when cycles grow unpredictable and sleep, mood, and energy often shift first. Many women are told they are "too young" for this conversation — they are not. Evaluating symptoms early gives you options while you still have them.',
+    text: 'The years before your last period. Cycles become unpredictable, and sleep, mood and energy often change first. Many women are told they are too young for this conversation. They are not, and an early evaluation gives you more options.',
     shop: '/category/perimenopause',
   },
   {
     label: 'Menopause',
-    text: 'Once cycles have stopped, symptoms can persist for years and quietly reshape sleep, bone health, and day-to-day comfort. Treatment is not automatic and it is not for everyone — but it should be a decision you make deliberately, with your own physician.',
+    text: 'After your periods stop, symptoms can continue for years and affect sleep, bone health and daily comfort. Treatment is not automatic and it is not for everyone. It is a decision to make with your own physician.',
     shop: '/category/menopause',
   },
   {
-    label: 'Sexual Health',
-    text: 'Dryness, discomfort, and changes in desire are among the most common effects of hormonal change and among the least discussed. We treat them as ordinary clinical concerns, because that is what they are.',
+    label: 'Sexual health',
+    text: 'Dryness, discomfort and changes in desire are among the most common effects of hormonal change, and among the least discussed. We treat them as ordinary clinical concerns.',
     shop: '/category/sexual-health',
   },
 ]
 
 const APPROACH = [
   {
-    title: 'A full evaluation first',
-    text: 'Symptoms, history, and where you are in the transition — before any prescription. Hormone therapy is offered when it is indicated, not by default.',
+    title: 'An evaluation first',
+    text: 'We go through your symptoms, your history and where you are in the transition before prescribing anything.',
   },
   {
-    title: 'Therapy matched to you',
-    text: 'Patient-specific hormone replacement, chosen around your symptoms, your health history, and what you want to feel like again.',
+    title: 'Therapy chosen for you',
+    text: 'When hormone therapy is indicated, it is matched to your symptoms and your health history.',
   },
   {
-    title: 'Reviewed over time',
-    text: 'Hormone needs change. We revisit how you are doing and adjust rather than leaving you on the same plan indefinitely.',
+    title: 'Regular review',
+    text: 'Hormone needs change. We check how you are doing and adjust the plan over time.',
   },
   {
-    title: 'Care beyond hormones',
-    text: 'Sleep, bone health, and cardiovascular risk are part of the same conversation — a complete approach to healthier aging, not a single prescription.',
+    title: 'More than hormones',
+    text: 'Sleep, bone health and cardiovascular risk are part of the same visit.',
   },
 ]
 
 export default function HRTClonePage() {
   return (
-    <div className="text-on-surface">
-      <PracticeHeader />
+    <PracticePage>
+      <PageHero
+        title="Menopause and hormone health"
+        lede="Perimenopause and menopause can affect sleep, mood, comfort and sex for years. We evaluate first, and prescribe hormone therapy when it is indicated for you."
+        media={{ slots: ['hormone-health-hero', 'hormone-health'], alt: '' }}
+      >
+        <HeroActions />
+      </PageHero>
 
-      {/* ---------- Hero ---------- */}
-      <section className="relative overflow-hidden glass-band">
-        <Starfish className="absolute -top-24 -right-24 w-96 h-96 text-primary-fixed-dim opacity-10 rotate-12 pointer-events-none" />
-        <div className="max-w-[1240px] mx-auto px-5 md:px-10 py-16 md:py-24">
-          <p className="font-label text-xs tracking-[0.25em] uppercase text-secondary mb-6">
-            Services · Hormone Health
+      <Split
+        title="Symptoms patients bring to us"
+        intro={
+          <p>
+            These are often dismissed as part of getting older. They are
+            treatable, and they are a good reason to make an appointment.
           </p>
-          <h1 className="font-headline text-4xl md:text-6xl leading-[1.08] max-w-3xl">
-            Hormone health, through every transition.
-          </h1>
-          <p className="mt-8 text-on-surface-variant md:text-lg leading-relaxed max-w-2xl">
-            Hormonal change in perimenopause and menopause can affect sleep,
-            mood, comfort, and intimacy — often for years. Our physicians
-            specialize in a complete approach to healthier aging, including
-            patient-specific hormone replacement therapy when it is indicated.
-          </p>
-          <a
-            href={APPOINTMENT_URL}
-            className="mt-10 inline-block font-label text-xs tracking-[0.2em] uppercase bg-primary text-on-primary px-8 py-4 rounded-full shadow-lift hover:bg-primary-container hover:text-on-primary-container transition"
-          >
-            Request an Appointment
-          </a>
-        </div>
-      </section>
+        }
+      >
+        <RuledList items={SYMPTOMS} columns={2} className="border-b border-outline-variant" />
+      </Split>
 
-      {/* ---------- Symptoms ---------- */}
-      <section className="max-w-[1240px] mx-auto px-5 md:px-10 py-12 md:py-16 grid lg:grid-cols-[1.3fr_1fr] gap-12 lg:gap-20">
-        <div>
-          <p className="font-label text-xs tracking-[0.25em] uppercase text-secondary mb-5">
-            What Hormonal Change Feels Like
-          </p>
-          <h2 className="font-headline text-3xl md:text-5xl leading-[1.15]">
-            If this sounds familiar, it is worth a conversation.
-          </h2>
-          <p className="mt-7 text-on-surface-variant md:text-lg leading-relaxed">
-            These are the symptoms women most often bring to us — and the ones
-            most often dismissed as simply part of getting older. They are
-            measurable, they are treatable, and they are a legitimate reason to
-            make an appointment.
-          </p>
-        </div>
-        <ul className="grid sm:grid-cols-2 lg:grid-cols-1 gap-x-8 self-start">
-          {SYMPTOMS.map(s => (
-            <li
-              key={s}
-              className="flex items-center gap-4 border-b border-outline-variant/60 py-4 text-on-surface"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
-              {s}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* ---------- Three stages ---------- */}
-      <section className="glass-band">
-        <div className="max-w-[1240px] mx-auto px-5 md:px-10 py-12 md:py-16">
-          <p className="font-label text-xs tracking-[0.25em] uppercase text-secondary mb-5">
-            Where You Are
-          </p>
-          <h2 className="font-headline text-3xl md:text-5xl leading-[1.15] max-w-2xl">
-            Three stages, one continuous conversation.
-          </h2>
-          <div className="mt-12 grid md:grid-cols-3 gap-x-12 gap-y-10">
+      {/* ---------- Stages ---------- */}
+      <section className="bg-surface-container-lowest border-y border-outline-variant/50">
+        <div className={`${WRAP} py-14 md:py-24`}>
+          <Rise>
+            <h2 className={`${H2} max-w-3xl`}>Perimenopause, menopause and sexual health</h2>
+          </Rise>
+          <div className="mt-8 md:mt-12 grid md:grid-cols-3 md:gap-x-12">
             {STAGES.map((s, i) => (
-              <div key={s.label} className="border-t border-outline-variant/60 pt-7">
-                <span className="font-headline text-3xl text-secondary-fixed-dim">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <h3 className="mt-4 font-headline text-xl leading-snug">{s.label}</h3>
-                <p className="mt-3 text-sm md:text-base text-on-surface-variant leading-relaxed">
-                  {s.text}
-                </p>
-              </div>
+              <Rise key={s.label} delay={i * 100} className="relative pt-6 pb-8">
+                <span className="draw absolute inset-x-0 top-0 h-px bg-outline" />
+                <h3 className="font-headline text-2xl leading-snug">{s.label}</h3>
+                <p className="mt-3 text-on-surface-variant leading-relaxed">{s.text}</p>
+              </Rise>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ---------- Our approach — the page's teal anchor. The portrait's
-           studio backdrop is this same teal, so it blends into the band. ---------- */}
+      {/* ---------- Approach ---------- */}
       <section className="bg-primary text-on-primary">
-        <div className="max-w-[1240px] mx-auto px-5 md:px-10 py-16 md:py-24 grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-          <div>
-            <p className="font-label text-xs tracking-[0.25em] uppercase text-primary-container mb-5">
-              How We Approach It
+        <div className={`${WRAP} py-14 md:py-24 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16`}>
+          <Rise>
+            <h2 className={H2}>How we approach treatment</h2>
+            <p className="mt-5 md:mt-6 max-w-md text-on-primary/80 text-[1.0625rem] md:text-lg leading-relaxed">
+              Hormone therapy is offered when it is indicated. It is never the
+              default.
             </p>
-            <h2 className="font-headline text-3xl md:text-5xl leading-[1.15]">
-              Treatment when it&rsquo;s indicated — never by default.
-            </h2>
-            <dl className="mt-10 space-y-7 max-w-xl">
-              {APPROACH.map(a => (
-                <div key={a.title} className="flex gap-4">
-                  <span className="mt-2.5 w-1.5 h-1.5 rounded-full bg-primary-container shrink-0" />
-                  <div>
-                    <dt className="font-headline text-lg leading-snug">{a.title}</dt>
-                    <dd className="mt-1 text-sm text-on-primary/70 leading-relaxed">{a.text}</dd>
-                  </div>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <div>
-            <img
-              src="/services/meno.jpg"
-              alt="A woman in her fifties, smiling"
-              loading="lazy"
-              className="w-full aspect-[4/5] object-cover"
-            />
-          </div>
+          </Rise>
+          <dl className="mt-9 lg:mt-0 grid sm:grid-cols-2 sm:gap-x-12">
+            {APPROACH.map((a, i) => (
+              <Rise key={a.title} delay={(i % 2) * 90} className="relative pt-6 pb-7">
+                <span className="draw absolute inset-x-0 top-0 h-px bg-on-primary/30" />
+                <dt className="font-headline text-xl leading-snug">{a.title}</dt>
+                <dd className="mt-2 text-on-primary/75 leading-relaxed">{a.text}</dd>
+              </Rise>
+            ))}
+          </dl>
         </div>
       </section>
 
       {/* ---------- Shop cross-link ---------- */}
-      <section className="glass-band">
-        <div className="max-w-[1240px] mx-auto px-5 md:px-10 py-12 md:py-16">
-        <div className="grid lg:grid-cols-[1fr_1.4fr] gap-10 lg:gap-16 items-end">
-          <div>
-            <p className="font-label text-xs tracking-[0.25em] uppercase text-secondary mb-5">
-              Between Visits
-            </p>
-            <h2 className="font-headline text-3xl md:text-4xl leading-[1.15]">
-              Products our physicians actually recommend.
-            </h2>
-            <p className="mt-6 text-on-surface-variant leading-relaxed">
-              Our team curates a small shop of supplements and comfort products
-              for each stage — hand-picked, never sponsored.
-            </p>
-          </div>
-          <div className="grid sm:grid-cols-3 gap-4">
-            {STAGES.map(s => (
-              <a
-                key={s.label}
-                href={s.shop}
-                className="group border-t border-outline-variant/60 pt-5 hover:border-primary transition"
-              >
-                <span className="block font-headline text-lg leading-snug group-hover:text-primary transition">
-                  {s.label}
-                </span>
-                <span className="mt-2 block font-label text-[10px] tracking-[0.2em] uppercase text-secondary">
-                  Shop the edit →
+      <Split
+        title="From our shop"
+        intro={
+          <p>
+            Our physicians pick a small set of supplements and comfort
+            products for each stage. None of it is sponsored.
+          </p>
+        }
+      >
+        <div className="border-b border-outline-variant">
+          {STAGES.map((s, i) => (
+            <Rise key={s.label} delay={i * 70} className="relative">
+              <span className="draw absolute inset-x-0 top-0 h-px bg-outline-variant" />
+              <a href={s.shop} className="group flex items-center justify-between gap-6 py-5">
+                <span className="font-headline text-xl md:text-2xl leading-snug"><span className="link-draw">{s.label}</span></span>
+                <span className="flex items-center gap-2 text-sm font-medium text-primary whitespace-nowrap">
+                  Shop
+                  <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
                 </span>
               </a>
-            ))}
-          </div>
+            </Rise>
+          ))}
         </div>
-        </div>
-      </section>
+      </Split>
 
-      {/* ---------- FAQ — no band: the shop cross-link above is already one ---------- */}
       <FAQSection
-        heading="What women ask us about menopause."
-        intro="General guidance on hormonal change and treatment. Whether hormone therapy is right for you depends on your own history — that is the conversation to have with your physician."
+        heading="Menopause questions we hear most"
+        intro="General guidance on hormonal change and treatment. Whether hormone therapy is right for you depends on your own history, and that is the conversation to have with your physician."
         items={HRT_FAQS}
-        band={false}
       />
 
-      {/* ---------- Closing CTA ---------- */}
-      <section>
-        <div className="max-w-[1240px] mx-auto px-5 md:px-10 py-12 md:py-16 text-center">
-          <Starfish className="w-12 h-12 mx-auto mb-6 text-primary" />
-          <h2 className="font-headline text-3xl md:text-5xl leading-[1.15] max-w-2xl mx-auto">
-            You don&rsquo;t have to wait it out.
-          </h2>
-          <p className="mt-6 text-on-surface-variant md:text-lg max-w-xl mx-auto">
-            Bring us your symptoms — we&rsquo;ll tell you honestly whether
-            treatment makes sense for you.
-          </p>
-          <a
-            href={APPOINTMENT_URL}
-            className="mt-10 inline-block font-label text-xs tracking-[0.2em] uppercase bg-primary text-on-primary px-8 py-4 rounded-full shadow-lift hover:bg-primary-container hover:text-on-primary-container transition"
-          >
-            Request an Appointment
-          </a>
-        </div>
-      </section>
-
-      <PracticeFooter />
-    </div>
+      <Closing title="You don’t have to wait it out.">
+        <p>Tell us your symptoms and we will tell you whether treatment makes sense for you.</p>
+      </Closing>
+    </PracticePage>
   )
 }

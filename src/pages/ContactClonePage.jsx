@@ -1,9 +1,7 @@
-// Hidden design prototype — reimagining of the practice's Contact page
-// in the coastal palette and type system. Not linked from anywhere;
-// reachable only at /contactclone.
+// Contact page for the practice site: phone, hours and both offices.
 
-import Starfish from '../components/Starfish'
-import { PracticeHeader, PracticeFooter, APPOINTMENT_URL } from '../components/PracticeChrome'
+import { PracticePage, PageHero, HeroActions, Closing, Rise, ArrowLink } from '../components/practice/kit'
+import { PHONE, TEXT, WRAP, H2 } from '../components/practice/tokens'
 
 const LOCATIONS = [
   {
@@ -19,153 +17,110 @@ const LOCATIONS = [
 ]
 
 const CHANNELS = [
-  { label: 'Phone', value: '(904) 241-9775', href: 'tel:9042419775' },
-  { label: 'Text', value: '(904) 441-6725', href: 'sms:9044416725' },
+  { label: 'Phone', value: PHONE.label, href: PHONE.href },
+  { label: 'Text', value: TEXT.label, href: TEXT.href },
   { label: 'Fax', value: '(904) 249-3638', href: null },
 ]
 
 const HOURS = [
-  { days: 'Monday – Thursday', times: '9:00am–12:00pm · 2:00pm–5:00pm' },
-  { days: 'Friday', times: '9:00am–12:00pm' },
-  { days: 'Saturday – Sunday', times: 'Closed' },
+  { days: 'Monday to Thursday', times: ['9:00am to 12:00pm', '2:00pm to 5:00pm'] },
+  { days: 'Friday', times: ['9:00am to 12:00pm'] },
+  { days: 'Saturday and Sunday', times: ['Closed'] },
 ]
 
 export default function ContactClonePage() {
   return (
-    <div className="text-on-surface">
-      <PracticeHeader />
-
-      {/* ---------- Hero ---------- */}
-      <section className="relative overflow-hidden min-h-[420px] h-[55vh] max-h-[640px]">
-        <video
-          className="absolute inset-0 w-full h-full object-cover object-[center_60%]"
-          src="/hero/jax-flyover.mp4"
-          poster="/hero/pier.jpg"
-          autoPlay
-          muted
-          loop
-          playsInline
-          aria-hidden="true"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#2c2825]/80 via-[#2c2825]/45 to-[#2c2825]/10" />
-        <div className="relative z-10 max-w-[1240px] mx-auto px-5 md:px-10 h-full flex items-center">
-          <div className="max-w-2xl">
-            <p className="font-label text-xs tracking-[0.25em] uppercase text-primary-container mb-6">
-              Contact Us
-            </p>
-            <h1 className="font-headline text-4xl md:text-5xl xl:text-6xl leading-[1.08] text-white">
-              Two offices, minutes from the ocean.
-            </h1>
-            <p className="mt-6 text-lg text-white/85 leading-relaxed max-w-lg">
-              Call, text, or stop by — whichever is easiest for you. We&rsquo;re
-              here Monday through Friday at both of our Jacksonville locations.
-            </p>
-            <a
-              href={APPOINTMENT_URL}
-              className="mt-10 inline-block font-label text-xs tracking-[0.2em] uppercase bg-surface text-primary px-8 py-4 rounded-full shadow-lift hover:bg-primary-container hover:text-on-primary-container transition"
-            >
-              Request an Appointment
-            </a>
-          </div>
-        </div>
-      </section>
+    <PracticePage>
+      <PageHero
+        title="Contact and locations"
+        lede="Two offices, in Jacksonville Beach and on RG Skinner Parkway in Jacksonville. Call or text us Monday through Friday."
+        media={{
+          video: '/hero/jax-flyover.mp4',
+          poster: '/hero/jax-beach.jpg',
+          alt: 'Jacksonville Beach and its pier seen from above the dunes',
+        }}
+      >
+        <HeroActions />
+      </PageHero>
 
       {/* ---------- Reach us / hours ---------- */}
-      <section className="max-w-[1240px] mx-auto px-5 md:px-10 py-24 md:py-32 grid lg:grid-cols-2 gap-12 lg:gap-20">
-        <div>
-          <p className="font-label text-xs tracking-[0.25em] uppercase text-secondary mb-5">Reach Us</p>
-          <h2 className="font-headline text-3xl md:text-4xl leading-[1.15]">
-            However you like to get in touch.
-          </h2>
-          <div className="mt-10 space-y-6">
-            {CHANNELS.map(c => (
-              <div key={c.label} className="flex items-baseline gap-6 border-b border-outline-variant/60 pb-5">
-                <span className="font-label text-[10px] tracking-[0.2em] uppercase text-secondary w-16 shrink-0">
-                  {c.label}
-                </span>
-                {c.href ? (
-                  <a href={c.href} className="font-headline text-2xl text-primary hover:underline">{c.value}</a>
-                ) : (
-                  <span className="font-headline text-2xl text-on-surface-variant">{c.value}</span>
-                )}
-              </div>
-            ))}
+      <section>
+        <div className={`${WRAP} py-14 md:py-24 grid lg:grid-cols-2 gap-14 lg:gap-20`}>
+          <div>
+            <Rise><h2 className={H2}>Reach us</h2></Rise>
+            <div className="mt-7 border-b border-outline-variant">
+              {CHANNELS.map((c, i) => (
+                <Rise key={c.label} delay={i * 70} className="relative flex items-baseline gap-5 py-5">
+                  <span className="draw absolute inset-x-0 top-0 h-px bg-outline-variant" />
+                  <span className="w-14 shrink-0 text-sm text-on-surface-variant">{c.label}</span>
+                  {c.href ? (
+                    <a href={c.href} className="font-headline text-[1.7rem] md:text-3xl text-primary"><span className="link-draw">{c.value}</span></a>
+                  ) : (
+                    <span className="font-headline text-[1.7rem] md:text-3xl text-on-surface-variant">{c.value}</span>
+                  )}
+                </Rise>
+              ))}
+            </div>
+            <p className="mt-6 text-on-surface-variant leading-relaxed max-w-md">
+              Texts are answered through Klara, our HIPAA-compliant messaging
+              platform: the same day on weekdays, and Monday morning for
+              weekend messages.
+            </p>
           </div>
-          <p className="mt-8 text-sm text-on-surface-variant leading-relaxed max-w-md">
-            Texts are answered through Klara, our HIPAA-compliant messaging
-            platform — same day on weekdays, Monday morning on weekends.
-          </p>
-        </div>
 
-        <div>
-          <p className="font-label text-xs tracking-[0.25em] uppercase text-secondary mb-5">Office Hours</p>
-          <h2 className="font-headline text-3xl md:text-4xl leading-[1.15]">
-            When we&rsquo;re in.
-          </h2>
-          <div className="mt-10 space-y-6">
-            {HOURS.map(h => (
-              <div key={h.days} className="flex items-baseline justify-between gap-6 border-b border-outline-variant/60 pb-5">
-                <span className="font-headline text-lg">{h.days}</span>
-                <span className="text-on-surface-variant text-right">{h.times}</span>
-              </div>
-            ))}
+          <div>
+            <Rise><h2 className={H2}>Office hours</h2></Rise>
+            <dl className="mt-7 border-b border-outline-variant">
+              {HOURS.map((h, i) => (
+                <Rise key={h.days} delay={i * 70} className="relative flex items-baseline justify-between gap-6 py-5">
+                  <span className="draw absolute inset-x-0 top-0 h-px bg-outline-variant" />
+                  <dt className="font-headline text-xl">{h.days}</dt>
+                  <dd className="text-on-surface-variant text-right">
+                    {h.times.map(t => <span key={t} className="block">{t}</span>)}
+                  </dd>
+                </Rise>
+              ))}
+            </dl>
           </div>
         </div>
       </section>
 
       {/* ---------- Locations ---------- */}
-      <section className="glass-band">
-        <div className="max-w-[1240px] mx-auto px-5 md:px-10 py-24 md:py-32">
-          <p className="font-label text-xs tracking-[0.25em] uppercase text-secondary mb-5">Our Locations</p>
-          <h2 className="font-headline text-3xl md:text-5xl leading-[1.15] max-w-2xl">
-            Find the office that&rsquo;s closest to you.
-          </h2>
-          <div className="mt-14 grid md:grid-cols-2 gap-8">
-            {LOCATIONS.map(l => (
-              <div key={l.name} className="card-soft overflow-hidden">
+      <section className="bg-surface-container-lowest border-y border-outline-variant/50">
+        <div className={`${WRAP} py-14 md:py-24`}>
+          <Rise><h2 className={H2}>Our two offices</h2></Rise>
+          <div className="mt-8 md:mt-12 grid md:grid-cols-2 gap-10 md:gap-8">
+            {LOCATIONS.map((l, i) => (
+              <Rise key={l.name} delay={i * 100}>
                 <iframe
                   title={`Map to our ${l.name} office`}
                   src={`https://maps.google.com/maps?q=${encodeURIComponent(l.query)}&z=14&output=embed`}
-                  className="w-full h-72 border-0"
+                  className="block w-full h-64 md:h-80 border-0 bg-surface-container"
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
                   allowFullScreen
                 />
-                <div className="p-8">
-                  <h3 className="font-headline text-2xl">{l.name}</h3>
-                  <p className="mt-3 text-on-surface-variant leading-relaxed">
-                    {l.address[0]}<br />{l.address[1]}
-                  </p>
-                  <a
-                    href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(l.query)}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-5 inline-block font-label text-xs tracking-[0.2em] uppercase text-primary hover:underline"
-                  >
-                    Get Directions →
-                  </a>
-                </div>
-              </div>
+                <h3 className="mt-5 font-headline text-2xl">{l.name}</h3>
+                <p className="mt-2 text-on-surface-variant leading-relaxed">
+                  {l.address[0]}<br />{l.address[1]}
+                </p>
+                <ArrowLink
+                  href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(l.query)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-2"
+                >
+                  Get directions
+                </ArrowLink>
+              </Rise>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ---------- Closing CTA ---------- */}
-      <section className="max-w-[1240px] mx-auto px-5 md:px-10 py-24 md:py-32 text-center">
-        <Starfish className="w-12 h-12 mx-auto mb-6 text-primary" />
-        <h2 className="font-headline text-3xl md:text-5xl leading-[1.15] max-w-2xl mx-auto">
-          We&rsquo;d love to hear from you.
-        </h2>
-        <a
-          href={APPOINTMENT_URL}
-          className="mt-10 inline-block font-label text-xs tracking-[0.2em] uppercase bg-primary text-on-primary px-8 py-4 rounded-full shadow-lift hover:bg-primary-container hover:text-on-primary-container transition"
-        >
-          Request an Appointment
-        </a>
-      </section>
-
-      <PracticeFooter />
-    </div>
+      <Closing title="New here?" href="/newclone" cta="New patient information">
+        <p>Forms, what to bring and how to book your first visit.</p>
+      </Closing>
+    </PracticePage>
   )
 }

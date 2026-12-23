@@ -3,6 +3,7 @@ import Header from './components/Header'
 import Footer from './components/Footer'
 import BackgroundDecor from './components/BackgroundDecor'
 import RouteMeta from './components/RouteMeta'
+import { PRACTICE_ROUTES } from './seo/routeMeta'
 import HomePage from './pages/HomePage'
 import AllProductsPage from './pages/AllProductsPage'
 import CategoryPage from './pages/CategoryPage'
@@ -32,9 +33,8 @@ export default function App() {
   const { pathname } = useLocation()
   // Admin pages and the hidden /mainclone prototype render standalone,
   // without the shop chrome
-  const isStandalone =
-    pathname.startsWith('/admin') ||
-    ['/mainclone', '/misclone', '/aboutclone', '/newclone', '/contactclone', '/obclone', '/gynclone', '/hrtclone'].includes(pathname)
+  const isPractice = PRACTICE_ROUTES.includes(pathname)
+  const isStandalone = pathname.startsWith('/admin') || isPractice
 
   return (
     // relative: BackgroundDecor is absolutely positioned against this wrapper,
@@ -43,9 +43,9 @@ export default function App() {
     <div className="relative">
       <RouteMeta />
       {/* Mounted once, outside the router, so the blob field is continuous
-          across shop, clone and admin routes. Everything else is lifted to
-          z-10 to sit above it. */}
-      <BackgroundDecor />
+          across shop and admin routes. Everything else is lifted to z-10 to
+          sit above it. The practice pages opt out: they use flat grounds. */}
+      {!isPractice && <BackgroundDecor />}
       {!isStandalone && <Header />}
       <div className="relative z-10">
         <Routes>

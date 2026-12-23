@@ -234,3 +234,138 @@ textarea.input { resize: vertical; min-height: 4rem; line-height: 1.5; }
   max-width: 100%;
   height: auto;
 }
+
+/* ── Practice pages: motion ────────────────────────────────────────────────
+   Everything here is opt-in by class and sits inside a no-preference query,
+   so visitors who ask for reduced motion get the finished state with no
+   movement at all. Nothing loops except the hero video. */
+.practice h1,
+.practice h2 { text-wrap: balance; }
+.practice p { text-wrap: pretty; }
+
+/* Underline that draws in from the left on hover */
+.link-draw {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 1px;
+  padding-bottom: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Scroll reveal. <Rise> sets data-in when the element enters the viewport. */
+  .rise {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 700ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--rise-delay, 0ms),
+      transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--rise-delay, 0ms);
+  }
+  .rise[data-in] { opacity: 1; transform: none; }
+
+  /* Hairline that draws across once its parent has risen */
+  .rise .draw {
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--rise-delay, 0ms) + 120ms);
+  }
+  .rise[data-in] .draw { transform: none; }
+
+  /* Hero: text lifts in on load, the picture uncovers and settles */
+  .hero-in {
+    animation: hero-in 800ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--d, 0ms);
+  }
+  @keyframes hero-in {
+    from { opacity: 0; transform: translateY(18px); }
+  }
+  .hero-media {
+    animation: hero-uncover 1100ms cubic-bezier(0.2, 0.7, 0.2, 1) 150ms both;
+  }
+  .hero-media > * {
+    animation: hero-settle 1800ms cubic-bezier(0.2, 0.7, 0.2, 1) 150ms both;
+  }
+  @keyframes hero-uncover {
+    from { clip-path: inset(0 0 100% 0); }
+    to { clip-path: inset(0); }
+  }
+  @keyframes hero-settle {
+    from { transform: scale(1.08); }
+  }
+
+  .link-draw {
+    background-size: 0% 1px;
+    transition: background-size 350ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  a:hover .link-draw,
+  a:focus-visible .link-draw,
+  .link-draw:hover { background-size: 100% 1px; }
+
+  /* FAQ answers open and close smoothly where the browser can animate to
+     an automatic height; elsewhere they simply snap, as before. */
+  @supports (interpolate-size: allow-keywords) {
+    .faq { interpolate-size: allow-keywords; }
+    .faq details::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition: block-size 350ms ease, content-visibility 350ms allow-discrete;
+    }
+    .faq details[open]::details-content { block-size: auto; }
+  }
+}
+
+/* Horizontal strips: hide the scrollbar, keep the scroll */
+.strip { scrollbar-width: none; }
+.strip::-webkit-scrollbar { display: none; }
+
+/* ---------- Practice home: a day at the ocean ---------- */
+/* Each stage's water moves in its own way. The strips are wider than the
+   scene so the sideways drift never shows an edge. */
+.day-scene img { user-select: none; pointer-events: none; }
+.day-wave { transform-origin: 50% 100%; will-change: transform; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .day-wave-dawn { animation: day-drift 16s ease-in-out infinite alternate; }
+  .day-wave-morning { animation: day-roll 7s ease-in-out infinite alternate; }
+  .day-wave-midday { animation: day-swell 8s ease-in-out infinite alternate; }
+  .day-wave-afternoon { animation: day-chop 5.2s ease-in-out infinite; }
+  .day-wave-golden { animation: day-drift 24s ease-in-out infinite alternate; }
+}
+
+@keyframes day-drift {
+  from { transform: translate3d(-1.5%, 0, 0); }
+  to { transform: translate3d(1.5%, 1.5%, 0); }
+}
+@keyframes day-roll {
+  0% { transform: translate3d(-4%, 2%, 0); }
+  50% { transform: translate3d(0, -2%, 0); }
+  100% { transform: translate3d(4%, 2%, 0); }
+}
+@keyframes day-swell {
+  from { transform: translate3d(-1%, 4%, 0) scaleY(0.9); }
+  to { transform: translate3d(1%, 0, 0) scaleY(1.08); }
+}
+@keyframes day-chop {
+  0%, 100% { transform: translate3d(-2.5%, 1%, 0) rotate(-0.5deg); }
+  18% { transform: translate3d(1.5%, -2%, 0) rotate(0.6deg); }
+  37% { transform: translate3d(-0.5%, 2%, 0) rotate(-0.3deg); }
+  55% { transform: translate3d(3%, -1%, 0) rotate(0.7deg); }
+  76% { transform: translate3d(-1.5%, -2.5%, 0) rotate(-0.6deg); }
+}
+
+/* The page behind the stages takes its color from the painting on screen */
+.day-band { --day-pin: calc(max(34svh, 13rem) + 4.25rem); background: linear-gradient(to bottom, var(--color-surface) 0, var(--day-tint) 9rem); }
+/* On desktop the painting's edges fade into that color instead of ending in a hard frame */
+@media (min-width: 1024px) {
+  .day-scene {
+    background: transparent;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+    mask-composite: intersect;
+  }
+}
+
+/* On phones the pinned buttons and painting cover the text that scrolls under them */
+.day-pin { background: var(--day-tint); }
+@media (min-width: 1024px) { .day-pin { background: transparent; } }

@@ -57,8 +57,8 @@ export default function MainClonePage() {
     <PracticePage>
       <PageHero
         home
-        title="OBGYN care at the Beaches, from the doctors who own the practice."
-        lede="Seven physicians and three nurse practitioners. We deliver at Baptist Medical Center Beaches and see patients at two Jacksonville offices, in English and Spanish."
+        title="Your physicians. Your neighbors."
+        lede="Independent, physician-owned women’s healthcare in Jacksonville Beach since 1997."
         media={{
           slots: ['home-hero'],
           video: '/hero/jax-flyover.mp4',

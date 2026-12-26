@@ -38,6 +38,7 @@ export default function ContactClonePage() {
           video: '/hero/jax-flyover.mp4',
           poster: '/hero/jax-beach.jpg',
           alt: 'Jacksonville Beach and its pier seen from above the dunes',
+          wide: true,
         }}
       >
         <HeroActions />

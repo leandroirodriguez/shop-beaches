@@ -152,16 +152,27 @@ function HeroVideo({ src, poster, alt }) {
  * Text on the left, one picture on the right (below the text on a phone).
  * With no picture it is a plain typographic opening.
  *
- * media: { slots: [photo slot names], fallback, alt, video, poster, contain }
+ * media: { slots: [photo slot names], fallback, alt, video, poster, contain, wide }
+ *
+ * `wide` changes the desktop layout only: the picture or video runs the full
+ * width of the page in a widescreen band and the text sits over its left
+ * side, on a haze of the page color (.hero-wash in index.css).
  */
 export function PageHero({ title, lede, media, home = false, children }) {
   const src = media ? photo(...(media.slots || [])) || media.fallback : null
   const hasMedia = Boolean(src || media?.video)
+  const wide = hasMedia && Boolean(media.wide)
+  const layout = wide
+    ? 'lg:flex lg:items-center lg:min-h-[min(56.25vw,calc(100svh-12rem),44rem)]'
+    : hasMedia ? 'lg:grid lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:items-center' : ''
+  const frame = wide
+    ? 'lg:absolute lg:inset-0 lg:aspect-auto'
+    : 'lg:aspect-[5/6] lg:max-h-[640px] lg:w-full lg:my-10'
 
   return (
-    <section className="border-b border-outline-variant/50">
-      <div className={`${WRAP} ${hasMedia ? 'lg:grid lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:items-center' : ''}`}>
-        <div className={`pt-10 pb-9 md:pt-16 md:pb-14 ${hasMedia ? 'lg:py-20' : 'lg:pt-24 lg:pb-20 max-w-4xl'}`}>
+    <section className={`border-b border-outline-variant/50 ${wide ? 'relative lg:overflow-hidden' : ''}`}>
+      <div className={`${WRAP} ${layout}`}>
+        <div className={`pt-10 pb-9 md:pt-16 md:pb-14 ${wide ? 'relative z-10 lg:py-20 lg:max-w-[36rem]' : hasMedia ? 'lg:py-20' : 'lg:pt-24 lg:pb-20 max-w-4xl'}`}>
           <h1
             className={`hero-in font-headline tracking-[-0.015em] leading-[1.04] ${
               home ? 'text-[2.6rem] md:text-6xl xl:text-[4.25rem]' : 'text-[2.4rem] md:text-[3.5rem] xl:text-6xl'
@@ -183,7 +194,7 @@ export function PageHero({ title, lede, media, home = false, children }) {
 
         {hasMedia && (
           <div
-            className={`hero-media overflow-hidden -mx-5 md:mx-0 aspect-[3/2] md:aspect-[16/9] lg:aspect-[5/6] lg:max-h-[640px] lg:w-full lg:my-10 ${
+            className={`hero-media overflow-hidden -mx-5 md:mx-0 aspect-[3/2] md:aspect-[16/9] ${frame} ${
               media.contain ? 'bg-white' : 'bg-surface-container'
             }`}
           >
@@ -199,6 +210,7 @@ export function PageHero({ title, lede, media, home = false, children }) {
           </div>
         )}
       </div>
+      {wide && <div className="hero-wash hidden lg:block absolute inset-0 pointer-events-none" aria-hidden="true" />}
     </section>
   )
 }
@@ -278,7 +290,7 @@ function PhoneShot({ src, alt, label }) {
   )
 }
 
-/** `action` is optional: { label, href } for a button that opens the app. */
+/** `action` ({ label, href }, a button that opens the app) and `note` are optional. */
 export function AppShowcase({ title, lede, shots, features, note, action }) {
   return (
     <section className="bg-primary text-on-primary overflow-hidden">

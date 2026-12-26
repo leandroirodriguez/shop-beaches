@@ -318,6 +318,20 @@ textarea.input { resize: vertical; min-height: 4rem; line-height: 1.5; }
 .strip { scrollbar-width: none; }
 .strip::-webkit-scrollbar { display: none; }
 
+/* Wide hero (desktop): a haze of the page color over the left of the picture
+   or video, so the text laid over it stays readable. It is gone by the
+   middle, where the picture is left as it is. */
+.hero-wash {
+  z-index: 5;
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--color-surface) 90%, transparent) 0%,
+    color-mix(in srgb, var(--color-surface) 80%, transparent) 30%,
+    color-mix(in srgb, var(--color-surface) 45%, transparent) 50%,
+    transparent 70%
+  );
+}
+
 /* ---------- Practice home: a day at the ocean ---------- */
 /* Each stage's water moves in its own way. The strips are wider than the
    scene so the sideways drift never shows an edge. */

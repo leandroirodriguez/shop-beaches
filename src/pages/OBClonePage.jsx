@@ -107,6 +107,7 @@ export default function OBClonePage() {
         shots={APP_SHOTS}
         features={APP_FEATURES}
         note="Free for our patients. Ask for your invite at your first prenatal visit."
+        action={{ label: 'Open the Prenatal Guide', href: 'https://pregnancy.beachesobgyn.com' }}
       />
 
       <FAQSection

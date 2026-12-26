@@ -278,7 +278,8 @@ function PhoneShot({ src, alt, label }) {
   )
 }
 
-export function AppShowcase({ title, lede, shots, features, note }) {
+/** `action` is optional: { label, href } for a button that opens the app. */
+export function AppShowcase({ title, lede, shots, features, note, action }) {
   return (
     <section className="bg-primary text-on-primary overflow-hidden">
       <div className={`${WRAP} py-14 md:py-24`}>
@@ -304,7 +305,12 @@ export function AppShowcase({ title, lede, shots, features, note }) {
           ))}
         </dl>
 
-        <p className="mt-8 text-on-primary/80">{note}</p>
+        {action && (
+          <p className="mt-8">
+            <Button href={action.href} tone="light" target="_blank" rel="noopener">{action.label}</Button>
+          </p>
+        )}
+        <p className={`${action ? 'mt-5' : 'mt-8'} text-on-primary/80`}>{note}</p>
       </div>
     </section>
   )

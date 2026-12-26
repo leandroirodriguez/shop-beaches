@@ -282,7 +282,7 @@ export default function DayAtSea() {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     afterRef.current?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' })
   }
-  const upNext = active < STAGES.length - 1 ? STAGES[active + 1].label : 'Surgery and more'
+  const upNext = active < STAGES.length - 1 ? STAGES[active + 1].label : 'surgery and the rest of the page'
 
   const L = layers.current
 
@@ -391,18 +391,20 @@ export default function DayAtSea() {
             </div>
           ))}
         </div>
-        {/* The painting fills the screen, so this says the page goes on
-            below it. It sits on the left: bottom right belongs to Klara. */}
+        {/* The painting fills the screen, so a moving arrow under it shows
+            the page goes on. Tapping it moves on a stage. It sits in the
+            middle: bottom right belongs to Klara. */}
         <button
           type="button"
           onClick={onward}
-          className="day-cue flex items-center gap-2 px-5 md:px-0 text-[0.9rem] text-on-surface"
+          aria-label={`Go on to ${upNext}`}
+          className="day-cue items-center justify-center w-full"
         >
-          <span className="text-on-surface-variant"><span className="hidden md:inline">Keep scrolling. </span>Next:</span>
-          <span className="font-medium text-primary">{upNext}</span>
-          <svg aria-hidden="true" viewBox="0 0 16 16" className="day-cue-arrow size-4 text-primary" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M8 2.5v11M3.5 9 8 13.5 12.5 9" />
-          </svg>
+          <span className="day-cue-arrow grid place-items-center size-9 rounded-full border border-outline-variant bg-white/60 text-primary">
+            <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M8 2.5v11M3.5 9 8 13.5 12.5 9" />
+            </svg>
+          </span>
         </button>
         </div>
 

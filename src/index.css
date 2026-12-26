@@ -359,7 +359,7 @@ textarea.input { resize: vertical; min-height: 4rem; line-height: 1.5; }
 .day-band {
   --day-top: 5rem; /* clears the site header */
   --day-nav-h: 5.5rem;
-  --day-cue-h: 2.75rem; /* the "keep scrolling" line under the painting */
+  --day-cue-h: 2.75rem; /* the moving arrow under the painting */
   --day-scene-h: max(calc(100svh - var(--day-top) - var(--day-nav-h) - var(--day-cue-h)), 17rem);
   --day-step: 45vh; /* how far the page scrolls for each stage */
   background: linear-gradient(to bottom, var(--color-surface) 0, var(--day-tint) 9rem);
@@ -373,8 +373,8 @@ textarea.input { resize: vertical; min-height: 4rem; line-height: 1.5; }
   .day-cue-arrow { animation: day-nudge 1.8s ease-in-out infinite; }
 }
 @keyframes day-nudge {
-  0%, 100% { transform: translate3d(0, -2px, 0); }
-  50% { transform: translate3d(0, 3px, 0); }
+  0%, 100% { transform: translate3d(0, -3px, 0); }
+  50% { transform: translate3d(0, 4px, 0); }
 }
 
 /* Three layouts:
@@ -436,15 +436,19 @@ textarea.input { resize: vertical; min-height: 4rem; line-height: 1.5; }
     mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent);
   }
   .day-copy { top: 0.875rem; left: 0; width: 100%; }
-  /* A wash of the page color behind the text. It grows with the description
-     when the title is tapped. */
+  /* A thin haze of the page color behind the text, strongest at the top and
+     gone by the bottom, so the painting still reads as running behind the
+     words. A halo in the same color keeps the small type legible on a strong
+     sky. The haze grows with the description when the title is tapped. */
   .day-copy::before {
     content: '';
     position: absolute;
     z-index: -1;
-    inset: -0.875rem -1.25rem -2.25rem; /* out to the screen's edges, like the painting */
-    background: linear-gradient(to bottom, color-mix(in srgb, var(--day-tint) 86%, transparent) 0, color-mix(in srgb, var(--day-tint) 68%, transparent) calc(100% - 3rem), transparent 100%);
+    inset: -0.875rem -1.25rem -4rem; /* out to the screen's edges, like the painting */
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--day-tint) 58%, transparent) 0, color-mix(in srgb, var(--day-tint) 44%, transparent) 50%, transparent 100%);
   }
+  .day-copy { text-shadow: 0 0 0.75rem var(--day-tint), 0 0 0.25rem var(--day-tint); }
+  .day-copy > p:first-child { color: var(--color-on-surface); }
 }
 
 /* On tablets the painting keeps the page's side margins, and so does the wash */
@@ -469,12 +473,12 @@ textarea.input { resize: vertical; min-height: 4rem; line-height: 1.5; }
 @media (min-width: 1280px) and (min-height: 720px) {
   .day-band {
     --day-nav-h: 4rem;
-    --day-cue-h: 2.5rem;
+    --day-cue-h: 3rem;
     --day-scene-h: min(45rem, calc(100svh - var(--day-top) - var(--day-nav-h) - var(--day-cue-h)));
     --day-step: 60vh;
   }
   .day-track { padding-bottom: 4rem; min-height: calc(var(--day-nav-h) + var(--day-scene-h) + var(--day-cue-h) + 5 * var(--day-step) + 4rem); }
-  .day-cue { padding-left: 4.5rem; }
+  .day-cue { height: 3rem; }
   .day-nav { align-items: center; gap: 1.5rem; padding: 0; }
   .day-chips { flex-wrap: nowrap; }
 

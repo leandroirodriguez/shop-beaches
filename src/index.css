@@ -318,19 +318,6 @@ textarea.input { resize: vertical; min-height: 4rem; line-height: 1.5; }
 .strip { scrollbar-width: none; }
 .strip::-webkit-scrollbar { display: none; }
 
-/* A painting behind a hero. It fades out over its last stretch into the
-   color of whatever follows: the page color, or on desktop the color given
-   as --hero-into, so there is no edge where the two meet. */
-.hero-painted { background: var(--color-surface); }
-@media (min-width: 1024px) { .hero-painted { background: var(--hero-into, var(--color-surface)); } }
-.hero-backdrop {
-  user-select: none;
-  pointer-events: none;
-  object-position: 50% 100%;
-  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
-}
-
 /* Wide hero (desktop): a haze of the page color over the left of the picture
    or video, so the text laid over it stays readable. It is gone by the
    middle, where the picture is left as it is. */

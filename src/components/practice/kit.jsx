@@ -157,13 +157,8 @@ function HeroVideo({ src, poster, alt }) {
  * `wide` changes the desktop layout only: the picture or video runs the full
  * width of the page in a widescreen band and the text sits over its left
  * side, on a haze of the page color (.hero-wash in index.css).
- *
- * `backdrop` is a painting laid behind the whole section, at any width
- * (.hero-painted in index.css): { src, into }. The painting fades out at the
- * bottom. `into` is the color of the section that follows on desktop, so the
- * painting runs into it without an edge. Not meant to be combined with `wide`.
  */
-export function PageHero({ title, lede, media, backdrop, home = false, children }) {
+export function PageHero({ title, lede, media, home = false, children }) {
   const src = media ? photo(...(media.slots || [])) || media.fallback : null
   const hasMedia = Boolean(src || media?.video)
   const wide = hasMedia && Boolean(media.wide)
@@ -175,12 +170,8 @@ export function PageHero({ title, lede, media, backdrop, home = false, children 
     : 'lg:aspect-[5/6] lg:max-h-[640px] lg:w-full lg:my-10'
 
   return (
-    <section
-      className={`${backdrop ? 'hero-painted relative overflow-hidden' : 'border-b border-outline-variant/50'} ${wide ? 'relative lg:overflow-hidden' : ''}`}
-      style={backdrop?.into ? { '--hero-into': backdrop.into } : undefined}
-    >
-      {backdrop && <img src={backdrop.src} alt="" aria-hidden="true" className="hero-backdrop absolute inset-0 w-full h-full object-cover" />}
-      <div className={`${WRAP} ${layout} ${backdrop ? 'relative' : ''}`}>
+    <section className={`border-b border-outline-variant/50 ${wide ? 'relative lg:overflow-hidden' : ''}`}>
+      <div className={`${WRAP} ${layout}`}>
         <div className={`pt-10 pb-9 md:pt-16 md:pb-14 ${wide ? 'relative z-10 lg:py-20 lg:max-w-[36rem]' : hasMedia ? 'lg:py-20' : 'lg:pt-24 lg:pb-20 max-w-4xl'}`}>
           <h1
             className={`hero-in font-headline tracking-[-0.015em] leading-[1.04] ${

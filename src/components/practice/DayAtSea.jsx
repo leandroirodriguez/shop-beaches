@@ -15,7 +15,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Rise, ArrowLink } from './kit'
-import { WRAP, H2, LEDE } from './tokens'
+import { WRAP, H2, LEDE, DAWN } from './tokens'
 
 const STAGES = [
   {
@@ -69,7 +69,7 @@ const SUN_W = [24, 17, 13, 13, 13]
 const SUN_GOLD = [0.45, 0.1, 0, 0, 0]
 
 // Page color behind each stage, taken from that stage's painting.
-const TINTS = [[246, 235, 229], [229, 239, 242], [221, 235, 244], [225, 235, 237], [249, 231, 217]]
+const TINTS = [DAWN, [229, 239, 242], [221, 235, 244], [225, 235, 237], [249, 231, 217]]
 
 // How the sun and the page color look at point p of the day (0 to 4).
 // On phones the text runs across the top of the sky, so the sun is given a

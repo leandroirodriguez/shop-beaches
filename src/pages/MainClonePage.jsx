@@ -5,7 +5,7 @@
 import { useRef } from 'react'
 import { APPOINTMENT_URL } from '../components/PracticeChrome'
 import { PracticePage, PageHero, HeroActions, Rise, Button, ArrowLink, CallOrText } from '../components/practice/kit'
-import { WRAP, H2, LEDE } from '../components/practice/tokens'
+import { WRAP, H2, LEDE, DAWN } from '../components/practice/tokens'
 import DayAtSea from '../components/practice/DayAtSea'
 
 // Seven practicing physicians, three nurse practitioners, and the founding
@@ -59,6 +59,7 @@ export default function MainClonePage() {
         home
         title="Your physicians. Your neighbors."
         lede="Independent, physician-owned women’s healthcare in Jacksonville Beach since 1997."
+        backdrop={{ src: '/hero/dawn-sky.webp', into: `rgb(${DAWN.join(' ')})` }}
         media={{
           slots: ['home-hero'],
           video: '/hero/jax-flyover.mp4',

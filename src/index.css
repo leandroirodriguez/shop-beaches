@@ -323,6 +323,8 @@ textarea.input { resize: vertical; min-height: 4rem; line-height: 1.5; }
    scene so the sideways drift never shows an edge. */
 .day-scene img { user-select: none; pointer-events: none; }
 .day-wave { transform-origin: 50% 100%; will-change: transform; }
+/* Set by the script as the sun rises and shrinks: percent of the scene's width */
+.day-sun { width: calc(var(--sun-w) * 1%); }
 
 @media (prefers-reduced-motion: no-preference) {
   .day-wave-dawn { animation: day-drift 16s ease-in-out infinite alternate; }
@@ -371,3 +373,92 @@ textarea.input { resize: vertical; min-height: 4rem; line-height: 1.5; }
 @media (min-width: 1024px) { .day-pin { background: transparent; } }
 
 @media (min-width: 768px) { .day-band { --day-pin: max(calc(100svh - 6rem - 8.75rem), 15.25rem); } }
+
+/* Wide desktop window: the painting runs the full width of the page and stays
+   pinned while the page scrolls through the five stages. The text for the
+   current stage sits over the sky on the left. The sun keeps the middle of
+   the picture and the waves the bottom, so the text never covers either.
+   Narrower or shorter windows keep the two-column layout above.
+   The same condition is in DayAtSea.jsx (PANORAMA). */
+@media (min-width: 1280px) and (min-height: 700px) {
+  .day-band {
+    --day-top: 7rem; /* clears the site header */
+    --day-nav-h: 4rem;
+    --day-scene-h: min(45rem, calc(100svh - 13rem));
+  }
+  /* Painting and text share one cell. The cell is taller than the painting by
+     one stretch of scrolling per stage, and the painting stays pinned for it. */
+  .day-track {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding-bottom: 4rem;
+    min-height: calc(var(--day-nav-h) + var(--day-scene-h) + 5 * 60vh + 4rem);
+  }
+  .day-pin, .day-list { grid-area: 1 / 1; align-self: start; position: sticky; }
+  .day-pin { top: var(--day-top); }
+
+  .day-nav { display: flex; align-items: center; gap: 1.5rem; height: var(--day-nav-h); padding: 0; }
+  .day-nav p { margin: 0; white-space: nowrap; }
+  .day-chips { flex-wrap: nowrap; }
+
+  .day-scene {
+    height: var(--day-scene-h);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 95%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 7%, #000 95%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+  }
+  /* The scene is much wider here than it is tall. Sized by width alone the
+     sun would fill the sky and the wave strip would cover the whole sea, so
+     the sun is drawn smaller and the strip hangs from the horizon, with its
+     lower part running off the bottom of the picture. */
+  .day-sun { width: calc(var(--sun-w) * 0.6%); }
+  .day-wave-strip { top: var(--day-horizon); bottom: auto; }
+
+  /* The text layer covers the painting exactly and does not scroll */
+  .day-list {
+    top: calc(var(--day-top) + var(--day-nav-h));
+    margin-top: var(--day-nav-h); /* below the stage buttons before it pins, too */
+    height: var(--day-scene-h);
+    z-index: 20;
+    pointer-events: none;
+  }
+  /* A wash of the page color behind the text, in the sky only */
+  .day-list::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 50%;
+    height: var(--day-horizon);
+    background: radial-gradient(ellipse 100% 115% at 0% 35%, color-mix(in srgb, var(--day-tint) 92%, transparent) 0%, color-mix(in srgb, var(--day-tint) 72%, transparent) 50%, transparent 100%);
+  }
+  .day-copy {
+    position: absolute;
+    left: 0;
+    top: 1.75rem;
+    display: block;
+    width: min(26rem, 35%);
+    min-height: 0;
+    padding: 0;
+    opacity: 0;
+    visibility: hidden;
+    transform: translate3d(0, 0.75rem, 0);
+    transition: opacity 0.35s ease, transform 0.35s ease, visibility 0s linear 0.35s;
+  }
+  .day-copy[data-on='true'] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    pointer-events: auto;
+    transition: opacity 0.5s ease 0.25s, transform 0.5s ease 0.25s, visibility 0s;
+  }
+  .day-copy .day-lede { color: var(--color-on-surface); }
+}
+/* Less sky to write on in a short window */
+@media (min-width: 1280px) and (min-height: 700px) and (max-height: 820px) {
+  .day-copy { top: 1rem; width: min(28rem, 37%); }
+  .day-copy h3 { font-size: 1.875rem; }
+  .day-copy .day-lede { font-size: 1rem; padding-top: 0.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .day-copy { transform: none !important; transition: none !important; }
+}

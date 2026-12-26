@@ -71,12 +71,48 @@ const SUN_GOLD = [0.45, 0.1, 0, 0, 0]
 // Page color behind each stage, taken from that stage's painting.
 const TINTS = [[246, 235, 229], [229, 239, 242], [221, 235, 244], [225, 235, 237], [249, 231, 217]]
 
-// p follows the scroll exactly and moves the sun and the page color.
-// s is the stage the paintings are showing. It always travels on to a whole
-// stage, so the scene never rests half way between two paintings.
+// How the sun and the page color look at point p of the day (0 to 4).
 // On phones the text runs across the top of the sky, so the sun is given a
 // ceiling: `floor.edge` is the highest its top edge may go (percent of the
 // scene's height) and `floor.ratio` is the scene's width over its height.
+function lookAt(p, floor) {
+  const w = along(SUN_W, p)
+  let y = along(SUN_Y, p)
+  let seen = 1
+  if (floor) {
+    // The climb from the horizon to midday is squeezed into the sky that is
+    // left under the text. After midday the sun cannot leave through the
+    // top of the picture, because the text is there, so it fades instead.
+    // If the text reaches the horizon the sun stays behind the sea.
+    const top = floor.edge + (w / 2) * floor.ratio
+    const low = SUN_Y[0]
+    const high = SUN_Y[2]
+    y = top >= low ? top : top + (clamp((y - high) / (low - high)) * (low - top))
+    seen = 1 - ease(clamp((p - 2) / 0.6))
+  }
+  return [y, w, seen, along(SUN_GOLD, p), ...[0, 1, 2].map((c) => along(TINTS.map((t) => t[c]), p))]
+}
+
+function drawLook(layers, [y, w, seen, gold, r, g, b]) {
+  if (layers.sun) {
+    layers.sun.style.top = `${y.toFixed(3)}%`
+    layers.sun.style.opacity = seen
+    layers.sun.style.setProperty('--sun-w', w.toFixed(3))
+  }
+  if (layers.gold) layers.gold.style.opacity = gold
+  if (layers.band) layers.band.style.setProperty('--day-tint', `rgb(${Math.round(r)} ${Math.round(g)} ${Math.round(b)})`)
+}
+
+function drawWave(el, away) {
+  if (!el) return
+  el.style.opacity = 1 - ease(away)
+  el.style.transform = `translate3d(0, ${(away * 30).toFixed(2)}%, 0)`
+}
+
+// Scrolling: p follows the scroll exactly and moves the sun and the page
+// color. s is the stage the paintings are showing. It always travels on to a
+// whole stage, so the scene never rests half way between two paintings, and
+// it passes through every stage on the way.
 function paint(layers, p, s, floor) {
   STAGES.forEach((_, i) => {
     // Sky and sea are opaque, so each one simply fades in over the last.
@@ -85,36 +121,29 @@ function paint(layers, p, s, floor) {
     if (layers.sea[i]) layers.sea[i].style.opacity = over
     // Wave strips have different outlines, so they never overlap: the old
     // one sinks out of the picture before the next one rises into it.
-    const away = clamp(Math.abs(s - i) * 2)
-    if (layers.wave[i]) {
-      layers.wave[i].style.opacity = 1 - ease(away)
-      layers.wave[i].style.transform = `translate3d(0, ${(away * 30).toFixed(2)}%, 0)`
-    }
+    drawWave(layers.wave[i], clamp(Math.abs(s - i) * 2))
   })
-  if (layers.sun) {
-    const w = along(SUN_W, p)
-    let y = along(SUN_Y, p)
-    let seen = 1
-    if (floor) {
-      // The climb from the horizon to midday is squeezed into the sky that is
-      // left under the text. After midday the sun cannot leave through the
-      // top of the picture, because the text is there, so it fades instead.
-      // If the text reaches the horizon the sun stays behind the sea.
-      const top = floor.edge + (w / 2) * floor.ratio
-      const low = SUN_Y[0]
-      const high = SUN_Y[2]
-      y = top >= low ? top : top + (clamp((y - high) / (low - high)) * (low - top))
-      seen = 1 - ease(clamp((p - 2) / 0.6))
-    }
-    layers.sun.style.top = `${y.toFixed(3)}%`
-    layers.sun.style.opacity = seen
-    layers.sun.style.setProperty('--sun-w', w.toFixed(3))
-  }
-  if (layers.gold) layers.gold.style.opacity = along(SUN_GOLD, p)
-  if (layers.band) {
-    const rgb = [0, 1, 2].map((c) => Math.round(along(TINTS.map((t) => t[c]), p)))
-    layers.band.style.setProperty('--day-tint', `rgb(${rgb.join(' ')})`)
-  }
+  drawLook(layers, lookAt(p, floor))
+}
+
+// A stage picked out of order: painting `from` gives way to painting `to` in
+// one change (u goes 0 to 1), skipping the stages between them, and the sun
+// and page color go straight from how they looked (`was`) to stage `to`.
+function paintDirect(layers, from, to, u, was, floor) {
+  const lo = Math.min(from, to)
+  const hi = Math.max(from, to)
+  // The later painting lies over the earlier one: it fades in when going
+  // forward and fades away when going back. The ones between stay hidden.
+  const top = to > from ? ease(u) : 1 - ease(u)
+  STAGES.forEach((_, i) => {
+    const over = i <= lo ? 1 : i === hi ? top : 0
+    if (layers.sky[i]) layers.sky[i].style.opacity = over
+    if (layers.sea[i]) layers.sea[i].style.opacity = over
+    drawWave(layers.wave[i], i === from ? clamp(u * 2) : i === to ? clamp((1 - u) * 2) : 1)
+  })
+  const now = lookAt(to, floor)
+  const k = ease(u)
+  drawLook(layers, was.map((v, i) => v + (now[i] - v) * k))
 }
 
 // The stretch of page over which the stage stays pinned (phones, tablets and
@@ -168,6 +197,8 @@ export default function DayAtSea() {
   const trackRef = useRef(null)
   const paintingRef = useRef(null)
   const afterRef = useRef(null)
+  // Set by the effect below: starts a direct change to a stage picked out of order
+  const direct = useRef(null)
   const navRef = useRef(null)
   const blocks = useRef([])
   const layers = useRef({ sky: [], sea: [], wave: [], sun: null, gold: null, band: null })
@@ -188,6 +219,9 @@ export default function DayAtSea() {
     let ceiling = null
     let ceilingShown = null
     let ratio = 1
+    // A stage picked out of order, while its direct change is playing
+    let hop = null
+    const floor = () => (ceilingShown === null ? null : { edge: ceilingShown, ratio })
 
     function measure() {
       if (pano.matches || !desk.matches) {
@@ -236,12 +270,33 @@ export default function DayAtSea() {
     function tick(now) {
       frame = 0
       const goal = Math.round(target)
+      const dt = Math.min(64, last ? now - last : 16)
+      last = now
       if (still || ceiling === null || ceilingShown === null) ceilingShown = ceiling
+      else {
+        ceilingShown += (ceiling - ceilingShown) * (1 - Math.exp(-dt / 160))
+        if (Math.abs(ceiling - ceilingShown) < 0.05) ceilingShown = ceiling
+      }
+
+      if (hop) {
+        hop.u = Math.min(1, hop.u + dt / 1100)
+        hop.age += dt
+        paintDirect(layers.current, hop.from, hop.to, hop.u, hop.was, floor())
+        // Scrolling picks up again once the change has played and the page
+        // has arrived at the stage (or the visitor has scrolled elsewhere)
+        if (hop.u >= 1 && (Math.abs(target - hop.to) < 0.05 || hop.free || hop.age > 3000)) {
+          shown = hop.to
+          stage = hop.to
+          hop = null
+        }
+        frame = requestAnimationFrame(tick)
+        return
+      }
+
       if (still) {
         shown = target
         stage = goal
       } else {
-        const dt = Math.min(64, last ? now - last : 16)
         shown += (target - shown) * (1 - Math.exp(-dt / 260))
         // The paintings change at a steady, limited pace however fast the
         // page is scrolled: about a second per stage, a little quicker when
@@ -251,16 +306,24 @@ export default function DayAtSea() {
         stage += Math.max(-step, Math.min(step, gap))
         if (Math.abs(target - shown) < 0.002) shown = target
         if (Math.abs(goal - stage) < 0.004) stage = goal
-        if (ceiling !== null) {
-          ceilingShown += (ceiling - ceilingShown) * (1 - Math.exp(-dt / 160))
-          if (Math.abs(ceiling - ceilingShown) < 0.05) ceilingShown = ceiling
-        }
       }
-      last = now
-      paint(layers.current, shown, stage, ceilingShown === null ? null : { edge: ceilingShown, ratio })
+      paint(layers.current, shown, stage, floor())
       if (shown !== target || stage !== goal || ceilingShown !== ceiling) frame = requestAnimationFrame(tick)
       else last = 0
     }
+
+    // Called when a stage button is pressed. A stage next to the one showing
+    // is reached the usual way. Any other stage is gone to directly, and this
+    // returns true so the caller knows the scene is not following the scroll.
+    direct.current = (to) => {
+      const from = hop ? (hop.u < 0.5 ? hop.from : hop.to) : Math.round(stage)
+      if (still || Math.abs(to - from) < 2) return false
+      hop = { from, to, u: 0, age: 0, free: false, was: lookAt(shown, floor()) }
+      if (!frame) frame = requestAnimationFrame(tick)
+      return true
+    }
+    // The visitor scrolling by hand takes over from a direct change
+    const release = () => { if (hop) hop.free = true }
 
     function onScroll() {
       measure()
@@ -270,13 +333,18 @@ export default function DayAtSea() {
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
+    window.addEventListener('wheel', release, { passive: true })
+    window.addEventListener('touchmove', release, { passive: true })
     // The text changes height when a description is opened on a phone
     const sizes = new ResizeObserver(onScroll)
     blocks.current.forEach((el) => el && sizes.observe(el))
     return () => {
       sizes.disconnect()
+      direct.current = null
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
+      window.removeEventListener('wheel', release)
+      window.removeEventListener('touchmove', release)
       if (frame) cancelAnimationFrame(frame)
     }
   }, [])
@@ -295,10 +363,16 @@ export default function DayAtSea() {
     if (!el) return
     e.preventDefault()
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const behavior = still ? 'auto' : 'smooth'
+    const behavior = still ? 'instant' : 'smooth'
+    // Out of order: the scene goes straight to the stage instead of passing
+    // through the ones between
+    const straight = direct.current?.(i)
     if (window.matchMedia(PANORAMA).matches || !window.matchMedia(DESKTOP).matches) {
       const { start, range } = pinned(trackRef.current, cellRef.current)
-      window.scrollTo({ top: start + (range * (i + 0.5)) / STAGES.length, behavior })
+      // While the painting is pinned nothing on screen moves with the page,
+      // so the page can simply be put where the stage is
+      const held = window.scrollY >= start - 1 && window.scrollY <= start + range + 1
+      window.scrollTo({ top: start + (range * (i + 0.5)) / STAGES.length, behavior: straight && held ? 'instant' : behavior })
       return
     }
     el.scrollIntoView({ behavior, block: 'start' })
@@ -310,7 +384,7 @@ export default function DayAtSea() {
     // Past the pinned stretch, far enough to bring Surgery up under the header
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const { start, range } = pinned(trackRef.current, cellRef.current)
-    window.scrollTo({ top: start + range + (afterRef.current?.offsetTop ?? 0), behavior: still ? 'auto' : 'smooth' })
+    window.scrollTo({ top: start + range + (afterRef.current?.offsetTop ?? 0), behavior: still ? 'instant' : 'smooth' })
   }
   const upNext = active < STAGES.length - 1 ? STAGES[active + 1].label : 'surgery and the rest of the page'
 

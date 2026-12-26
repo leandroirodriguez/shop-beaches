@@ -191,6 +191,7 @@ export default function MainClonePage() {
             <h2 className={H2}>Accepting new patients at both offices.</h2>
             <CallOrText className={`mt-5 ${LEDE}`} />
             <Button href={APPOINTMENT_URL} className="mt-7 w-full sm:w-auto">Request an appointment</Button>
+            <p className="mt-3"><ArrowLink href="/newclone#insurance">Check your insurance</ArrowLink></p>
           </Rise>
           <div className="mt-10 lg:mt-2 grid sm:grid-cols-2 gap-x-10">
             {OFFICES.map((o, i) => (

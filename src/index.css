@@ -178,6 +178,12 @@ body {
   }
 }
 
+/* Plan lookup on the New Patients page: a ruled line to type on, like the
+   hairlines around it. 16px+ type keeps iOS from zooming on focus. */
+.insurance-field { outline: none; appearance: none; transition: border-color 200ms; }
+.insurance-field:focus { border-color: var(--color-primary); box-shadow: 0 1px 0 var(--color-primary); }
+.insurance-field::-webkit-search-decoration { appearance: none; }
+
 /* Admin form input baseline */
 .input {
   width: 100%;

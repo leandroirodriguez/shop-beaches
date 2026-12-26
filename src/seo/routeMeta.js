@@ -87,7 +87,7 @@ export const ROUTE_META = {
   '/newclone': {
     title: 'New Patients | Beaches OBGYN, Jacksonville Beach FL',
     description:
-      'What to expect at your first visit, forms to bring, and how to request an appointment with Beaches OBGYN in Jacksonville Beach.',
+      'What to expect at your first visit, the insurance plans we work with, forms to bring, and how to request an appointment with Beaches OBGYN in Jacksonville Beach.',
   },
 
   '/contactclone': {

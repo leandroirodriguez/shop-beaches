@@ -2,8 +2,9 @@
 // section that every "Request an appointment" button points at.
 
 import { useEffect } from 'react'
-import { PracticePage, PageHero, Button, Split, Closing, Rise } from '../components/practice/kit'
+import { PracticePage, PageHero, Button, ArrowLink, Split, Closing, Rise } from '../components/practice/kit'
 import { PHONE, TEXT, LEDE } from '../components/practice/tokens'
+import InsuranceCheck from '../components/practice/InsuranceCheck'
 
 const LIVE_NEW_PATIENTS = 'https://www.toplinemd.com/beaches-obgyn/new-patients/'
 
@@ -73,7 +74,10 @@ export default function NewClonePage() {
         title="New patients"
         lede="Call, text or message us to book your first visit at our Jacksonville Beach obstetrics and gynecology practice. Fill out your forms at home and bring them with you."
       >
-        <Button href="#appointment" className="w-full sm:w-auto">Request an appointment</Button>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-x-7 gap-y-3">
+          <Button href="#appointment" className="w-full sm:w-auto">Request an appointment</Button>
+          <ArrowLink href="#insurance">Check your insurance</ArrowLink>
+        </div>
       </PageHero>
 
       <Split
@@ -123,7 +127,31 @@ export default function NewClonePage() {
         </ol>
       </Split>
 
-      <Split title="Forms" intro={<p>Each opens as a PDF you can print or save.</p>}>
+      <Split
+        id="insurance"
+        title="Insurance"
+        intro={
+          <>
+            <p>
+              We are in network with most major plans in the Jacksonville
+              area. Type the plan name from your card to see where it stands
+              on our list.
+            </p>
+            <p>
+              Whatever the list says, we confirm your active coverage before
+              your first visit.
+            </p>
+          </>
+        }
+      >
+        <InsuranceCheck />
+      </Split>
+
+      <Split
+        className="bg-surface-container-lowest border-y border-outline-variant/50"
+        title="Forms"
+        intro={<p>Each opens as a PDF you can print or save.</p>}
+      >
         <div className="border-b border-outline-variant">
           {FORMS.map((f, i) => (
             <Rise key={f.name} delay={i * 50} className="relative">

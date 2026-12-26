@@ -76,7 +76,7 @@ export const OB_FAQS = [
   },
   {
     q: 'Do you accept my insurance?',
-    a: 'We participate with most major commercial plans in the Jacksonville area. Because obstetric care is billed as a global package covering your prenatal visits, delivery, and postpartum care, it is worth confirming coverage and your out-of-pocket estimate early in the pregnancy. Call the office with your plan details and we will verify your benefits before your first visit.',
+    a: 'We participate with most major commercial plans in the Jacksonville area. Because obstetric care is billed as a global package covering your prenatal visits, delivery, and postpartum care, it is worth confirming coverage and your out-of-pocket estimate early in the pregnancy. You can look up your plan on our New Patients page; either way, call the office with your plan details and we will verify your benefits before your first visit.',
   },
 ]
 

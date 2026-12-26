@@ -148,7 +148,7 @@ export default function GynClonePage() {
         lede="Patients in the weight-loss program get our Wellness app, the counterpart to the Prenatal Guide we give obstetric patients."
         shots={APP_SHOTS}
         features={APP_FEATURES}
-        note="Free for patients in the program. Ask for your invite at your first visit."
+        action={{ label: 'Open the Wellness app', href: 'https://wellness.beachesobgyn.com' }}
       />
 
       <FAQSection

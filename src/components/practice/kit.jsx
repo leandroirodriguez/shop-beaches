@@ -322,7 +322,7 @@ export function AppShowcase({ title, lede, shots, features, note, action }) {
             <Button href={action.href} tone="light" target="_blank" rel="noopener">{action.label}</Button>
           </p>
         )}
-        <p className={`${action ? 'mt-5' : 'mt-8'} text-on-primary/80`}>{note}</p>
+        {note && <p className={`${action ? 'mt-5' : 'mt-8'} text-on-primary/80`}>{note}</p>}
       </div>
     </section>
   )

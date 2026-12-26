@@ -401,8 +401,8 @@ export default function DayAtSea() {
         <Rise className="max-w-3xl">
           <h2 className={H2}>One practice, from your first visit through menopause.</h2>
           <p className={`${LEDE} mt-5`}>
-            Think of it as a day at the ocean. The light changes and so does the water, and the same group of
-            doctors is with you from sunrise to golden hour. You never have to start over somewhere new.
+            Your needs change over the years. Your doctors don’t have to. The same physicians see you for a
+            first visit, a pregnancy, and everything that comes after.
           </p>
         </Rise>
       </div>

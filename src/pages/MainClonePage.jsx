@@ -86,7 +86,6 @@ export default function MainClonePage() {
               <p>
                 Three of them have chaired Women &amp; Children Services at
                 Baptist Medical Center Beaches or led its medical staff.
-                Malinda Moussa, APRN, has cared for patients here since 2000.
               </p>
             </div>
             <ArrowLink href="/aboutclone" className="mt-5">About the practice</ArrowLink>

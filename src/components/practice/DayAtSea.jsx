@@ -3,10 +3,13 @@
 // how the water behaves. The paintings in public/day/ are supplied artwork;
 // this file only layers and moves them.
 //
-// The scene is pinned under the header on phones and beside the text on
-// small desktop windows. On a wide desktop window the painting runs the full
-// width of the page and the text for the current stage sits over the sky on
-// its left, clear of the sun (centre) and the waves (bottom).
+// Three layouts (the CSS is in index.css):
+// - Phones and tablets: header, "Where are you now?", the stage buttons and
+//   the painting fill the screen. The current stage's text sits over the top
+//   of the sky, and the sun is kept below it.
+// - Wide desktop window: the painting runs the full width of the page and the
+//   text sits over the sky on its left, clear of the sun and the waves.
+// - Other desktop windows: text on the left, painting pinned on the right.
 // Nothing here is fixed to the bottom-right corner, which belongs to the
 // Klara "Message us" button.
 
@@ -44,8 +47,9 @@ const STAGES = [
 
 const HORIZON = 56 // percent of the scene's height
 
-// When the wide layout applies. The same condition is in index.css.
-const PANORAMA = '(min-width: 1280px) and (min-height: 700px)'
+// Which layout applies. The same conditions are in index.css.
+const DESKTOP = '(min-width: 1024px)'
+const PANORAMA = '(min-width: 1280px) and (min-height: 720px)'
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 const ease = (t) => t * t * (3 - 2 * t)
@@ -70,7 +74,10 @@ const TINTS = [[246, 235, 229], [229, 239, 242], [221, 235, 244], [225, 235, 237
 // p follows the scroll exactly and moves the sun and the page color.
 // s is the stage the paintings are showing. It always travels on to a whole
 // stage, so the scene never rests half way between two paintings.
-function paint(layers, p, s) {
+// On phones the text runs across the top of the sky, so the sun is given a
+// ceiling: `floor.edge` is the highest its top edge may go (percent of the
+// scene's height) and `floor.ratio` is the scene's width over its height.
+function paint(layers, p, s, floor) {
   STAGES.forEach((_, i) => {
     // Sky and sea are opaque, so each one simply fades in over the last.
     const over = i === 0 ? 1 : ease(clamp(s - (i - 1)))
@@ -85,8 +92,23 @@ function paint(layers, p, s) {
     }
   })
   if (layers.sun) {
-    layers.sun.style.top = `${along(SUN_Y, p)}%`
-    layers.sun.style.setProperty('--sun-w', along(SUN_W, p).toFixed(3))
+    const w = along(SUN_W, p)
+    let y = along(SUN_Y, p)
+    let seen = 1
+    if (floor) {
+      // The climb from the horizon to midday is squeezed into the sky that is
+      // left under the text. After midday the sun cannot leave through the
+      // top of the picture, because the text is there, so it fades instead.
+      // If the text reaches the horizon the sun stays behind the sea.
+      const top = floor.edge + (w / 2) * floor.ratio
+      const low = SUN_Y[0]
+      const high = SUN_Y[2]
+      y = top >= low ? top : top + (clamp((y - high) / (low - high)) * (low - top))
+      seen = 1 - ease(clamp((p - 2) / 0.6))
+    }
+    layers.sun.style.top = `${y.toFixed(3)}%`
+    layers.sun.style.opacity = seen
+    layers.sun.style.setProperty('--sun-w', w.toFixed(3))
   }
   if (layers.gold) layers.gold.style.opacity = along(SUN_GOLD, p)
   if (layers.band) {
@@ -113,6 +135,8 @@ function pinned(track, pin) {
 export default function DayAtSea() {
   const sceneRef = useRef(null)
   const trackRef = useRef(null)
+  const paintingRef = useRef(null)
+  const afterRef = useRef(null)
   const navRef = useRef(null)
   const blocks = useRef([])
   const layers = useRef({ sky: [], sea: [], wave: [], sun: null, gold: null, band: null })
@@ -122,16 +146,20 @@ export default function DayAtSea() {
 
   useEffect(() => {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const desk = window.matchMedia('(min-width: 1024px)')
+    const desk = window.matchMedia(DESKTOP)
     const pano = window.matchMedia(PANORAMA)
     let shown = 0
     let target = 0
     let stage = 0
     let last = 0
     let frame = 0
+    // Phones only: where the sun's ceiling is, and where it is drawn
+    let ceiling = null
+    let ceilingShown = null
+    let ratio = 1
 
     function measure() {
-      if (pano.matches) {
+      if (pano.matches || !desk.matches) {
         // The painting is pinned and the text does not move, so progress is
         // how far the page has scrolled through the pinned stretch. Each
         // stage gets an equal share of it, and sits at the middle of its share.
@@ -139,8 +167,19 @@ export default function DayAtSea() {
         const p = clamp(t * STAGES.length - 0.5, 0, STAGES.length - 1)
         target = still ? Math.round(p) : p
         setActive(Math.round(p))
+        ceiling = null
+        const painting = paintingRef.current
+        const text = blocks.current[Math.round(p)]
+        if (!desk.matches && painting && text) {
+          const box = painting.getBoundingClientRect()
+          // offsetTop/offsetHeight ignore the text's fade-in movement
+          const under = text.offsetTop + text.offsetHeight + 14
+          ceiling = clamp(under / box.height, 0, 0.7) * 100
+          ratio = box.width / box.height
+        }
         return
       }
+      ceiling = null
       const vh = window.innerHeight
       // The line the text is read on: halfway down the space the text has.
       const line = desk.matches
@@ -169,6 +208,7 @@ export default function DayAtSea() {
     function tick(now) {
       frame = 0
       const goal = Math.round(target)
+      if (still || ceiling === null || ceilingShown === null) ceilingShown = ceiling
       if (still) {
         shown = target
         stage = goal
@@ -183,10 +223,14 @@ export default function DayAtSea() {
         stage += Math.max(-step, Math.min(step, gap))
         if (Math.abs(target - shown) < 0.002) shown = target
         if (Math.abs(goal - stage) < 0.004) stage = goal
+        if (ceiling !== null) {
+          ceilingShown += (ceiling - ceilingShown) * (1 - Math.exp(-dt / 160))
+          if (Math.abs(ceiling - ceilingShown) < 0.05) ceilingShown = ceiling
+        }
       }
       last = now
-      paint(layers.current, shown, stage)
-      if (shown !== target || stage !== goal) frame = requestAnimationFrame(tick)
+      paint(layers.current, shown, stage, ceilingShown === null ? null : { edge: ceilingShown, ratio })
+      if (shown !== target || stage !== goal || ceilingShown !== ceiling) frame = requestAnimationFrame(tick)
       else last = 0
     }
 
@@ -198,7 +242,11 @@ export default function DayAtSea() {
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
+    // The text changes height when a description is opened on a phone
+    const sizes = new ResizeObserver(onScroll)
+    blocks.current.forEach((el) => el && sizes.observe(el))
     return () => {
+      sizes.disconnect()
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
       if (frame) cancelAnimationFrame(frame)
@@ -220,13 +268,21 @@ export default function DayAtSea() {
     e.preventDefault()
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const behavior = still ? 'auto' : 'smooth'
-    if (window.matchMedia(PANORAMA).matches) {
+    if (window.matchMedia(PANORAMA).matches || !window.matchMedia(DESKTOP).matches) {
       const { start, range } = pinned(trackRef.current, sceneRef.current)
       window.scrollTo({ top: start + (range * (i + 0.5)) / STAGES.length, behavior })
       return
     }
     el.scrollIntoView({ behavior, block: 'start' })
   }
+
+  // The cue under the painting: on to the next stage, or past the last one
+  function onward(e) {
+    if (active < STAGES.length - 1) return jump(e, active + 1)
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    afterRef.current?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' })
+  }
+  const upNext = active < STAGES.length - 1 ? STAGES[active + 1].label : 'Surgery and more'
 
   const L = layers.current
 
@@ -240,24 +296,22 @@ export default function DayAtSea() {
             doctors is with you from sunrise to golden hour. You never have to start over somewhere new.
           </p>
         </Rise>
-
-        <p className="lg:hidden mt-8 font-label text-xs uppercase tracking-[0.14em] text-on-surface-variant">Where are you now?</p>
       </div>
 
-      {/* Block layout on phones (a pinned item inside a one-column grid would
-          only pin within its own row); two columns on desktop; on a wide
-          desktop window the text is laid over the painting (index.css). */}
+      {/* Two columns on a small desktop window. On phones, tablets and wide
+          desktop windows the painting is pinned and the text is laid over it
+          (index.css). */}
       <div
         ref={(el) => { L.band = el }}
-        className="day-band mt-1 lg:mt-12 lg:pt-12"
+        className="day-band mt-8 lg:mt-12 lg:pt-12"
         style={{ '--day-tint': `rgb(${TINTS[0].join(' ')})`, '--day-horizon': `${HORIZON}%` }}
       >
       <div ref={trackRef} className={`day-track ${WRAP} lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,33rem)] lg:gap-x-16 xl:gap-x-24`}>
         {/* Stage buttons and painting stay pinned together, so it is always
             clear which stage is showing and how to get to the others */}
-        <div ref={sceneRef} className="day-pin sticky top-20 md:top-24 lg:top-28 z-10 lg:order-2 lg:self-start -mx-5 md:mx-0">
-        <nav aria-label="Stages of care" className="day-nav px-5 md:px-0 py-2.5 lg:pb-4">
-          <p className="hidden lg:block mb-3 font-label text-xs uppercase tracking-[0.14em] text-on-surface-variant">Where are you now?</p>
+        <div ref={sceneRef} className="day-pin sticky z-10 lg:order-2 lg:self-start -mx-5 md:mx-0">
+        <nav aria-label="Stages of care" className="day-nav px-5 md:px-0 lg:py-2.5 lg:pb-4">
+          <p className="lg:mb-3 font-label text-xs uppercase tracking-[0.14em] text-on-surface-variant">Where are you now?</p>
           <ul ref={navRef} className="day-chips strip relative flex lg:flex-wrap gap-2 overflow-x-auto -mx-5 px-5 md:mx-0 md:px-0">
             {STAGES.map((s, i) => (
               <li key={s.key} className="shrink-0">
@@ -278,7 +332,8 @@ export default function DayAtSea() {
           </ul>
         </nav>
         <div
-          className="day-scene relative h-[calc(var(--day-pin)-4.25rem)] lg:h-[min(36rem,calc(100vh-17rem))] overflow-hidden bg-[#cfe0df]"
+          ref={paintingRef}
+          className="day-scene relative h-[var(--day-scene-h)] lg:h-[min(36rem,calc(100vh-17rem))] overflow-hidden bg-[#cfe0df]"
           aria-hidden="true"
         >
           <div className="absolute inset-x-0 top-0" style={{ height: `${HORIZON}%` }}>
@@ -336,6 +391,19 @@ export default function DayAtSea() {
             </div>
           ))}
         </div>
+        {/* The painting fills the screen, so this says the page goes on
+            below it. It sits on the left: bottom right belongs to Klara. */}
+        <button
+          type="button"
+          onClick={onward}
+          className="day-cue flex items-center gap-2 px-5 md:px-0 text-[0.9rem] text-on-surface"
+        >
+          <span className="text-on-surface-variant"><span className="hidden md:inline">Keep scrolling. </span>Next:</span>
+          <span className="font-medium text-primary">{upNext}</span>
+          <svg aria-hidden="true" viewBox="0 0 16 16" className="day-cue-arrow size-4 text-primary" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M8 2.5v11M3.5 9 8 13.5 12.5 9" />
+          </svg>
+        </button>
         </div>
 
         <ol className="day-list lg:order-1">
@@ -345,7 +413,7 @@ export default function DayAtSea() {
               id={s.key}
               ref={(el) => { blocks.current[i] = el }}
               data-on={active === i}
-              className="day-copy flex flex-col justify-start lg:justify-center pt-5 pb-6 lg:py-0 min-h-[17rem] lg:min-h-[70vh] scroll-mt-[calc(5rem+var(--day-pin))] md:scroll-mt-[calc(6rem+var(--day-pin))] lg:scroll-mt-[20vh]"
+              className="day-copy lg:flex lg:flex-col lg:justify-center lg:min-h-[70vh] lg:scroll-mt-[20vh]"
             >
               <p className="flex flex-wrap items-center gap-x-3 gap-y-2 font-label text-xs uppercase tracking-[0.14em] text-on-surface-variant">
                 <span>{s.time}</span>
@@ -355,7 +423,7 @@ export default function DayAtSea() {
                   </span>
                 )}
               </p>
-              {/* On phones the painting takes most of the screen, so the
+              {/* On phones the text shares the sky with the sun, so the
                   description stays folded until the title is tapped */}
               <h3 className="mt-1 lg:mt-3 font-headline text-[1.75rem] md:text-[2.25rem] leading-[1.15]">
                 <button
@@ -392,7 +460,7 @@ export default function DayAtSea() {
       </div>
 
       {/* Surgery is not tied to a time of day, so it sits outside the five stages */}
-      <div className="relative z-20 overflow-hidden bg-surface border-t border-outline-variant/50">
+      <div ref={afterRef} className="relative z-20 overflow-hidden bg-surface border-t border-outline-variant/50 scroll-mt-20 md:scroll-mt-24 lg:scroll-mt-28">
         <div className={`${WRAP} pt-12 md:py-20`}>
           <Rise className="md:max-w-[52%]">
             <p className="font-label text-xs uppercase tracking-[0.14em] text-on-surface-variant">At any point in the day</p>

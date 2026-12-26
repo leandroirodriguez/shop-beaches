@@ -378,6 +378,12 @@ textarea.input { resize: vertical; min-height: 4rem; line-height: 1.5; }
   --day-step: 45vh; /* how far the page scrolls for each stage */
   background: linear-gradient(to bottom, var(--color-surface) 0, var(--day-tint) 9rem);
 }
+/* On desktop the color starts at the top of the section, under the hero, so
+   the heading sits on it too and the section reads as its own band */
+@media (min-width: 1024px) {
+  .day-section { background: var(--day-tint); }
+  .day-band { background: none; }
+}
 @media (min-width: 768px) { .day-band { --day-top: 6rem; } }
 @media (min-width: 1024px) { .day-band { --day-top: 7rem; } }
 .day-pin { top: var(--day-top); }

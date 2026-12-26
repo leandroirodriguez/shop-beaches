@@ -391,7 +391,12 @@ export default function DayAtSea() {
   const L = layers.current
 
   return (
-    <section id="services" className="scroll-mt-28">
+    <section
+      id="services"
+      ref={(el) => { L.band = el }}
+      className="day-section scroll-mt-28"
+      style={{ '--day-tint': `rgb(${TINTS[0].join(' ')})` }}
+    >
       <div className={`${WRAP} pt-14 md:pt-24`}>
         <Rise className="max-w-3xl">
           <h2 className={H2}>One practice, from your first visit through menopause.</h2>
@@ -406,9 +411,8 @@ export default function DayAtSea() {
           desktop windows the painting is pinned, with the text laid over it
           and Surgery under it (index.css). */}
       <div
-        ref={(el) => { L.band = el }}
         className="day-band mt-8 lg:mt-12 lg:pt-12"
-        style={{ '--day-tint': `rgb(${TINTS[0].join(' ')})`, '--day-horizon': `${HORIZON}%` }}
+        style={{ '--day-horizon': `${HORIZON}%` }}
       >
       <div ref={trackRef} className="day-track">
       <div ref={cellRef} className={`day-cell ${WRAP} lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,33rem)] lg:gap-x-16 xl:gap-x-24`}>

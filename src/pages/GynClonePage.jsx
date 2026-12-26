@@ -145,7 +145,7 @@ export default function GynClonePage() {
 
       <AppShowcase
         title="The Wellness app"
-        lede="Patients in the weight-loss program get our Wellness app, the counterpart to the Prenatal Guide we give obstetric patients."
+        lede="Our Wellness app is free. It goes with the weight-loss program, the way the Prenatal Guide goes with a pregnancy."
         shots={APP_SHOTS}
         features={APP_FEATURES}
         action={{ label: 'Open the Wellness app', href: 'https://wellness.beachesobgyn.com' }}

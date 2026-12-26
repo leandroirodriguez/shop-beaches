@@ -68,7 +68,7 @@ export const OB_FAQS = [
   },
   {
     q: 'What is the Beaches OBGYN Prenatal Guide app?',
-    a: 'It is a week-by-week pregnancy companion built by the physicians who will deliver your baby, and it is free for our patients. It tracks gestational age and your due-date countdown, maps every visit, lab, and ultrasound by week, explains each prenatal test in plain language, includes a contraction timer and kick counter, and lets you reach the practice in one tap. Ask for your invite at your first prenatal visit.',
+    a: 'It is a week-by-week pregnancy companion built by the physicians who will deliver your baby, and it is free to use. It tracks gestational age and your due-date countdown, maps every visit, lab, and ultrasound by week, explains each prenatal test in plain language, includes a contraction timer and kick counter, and lets you reach the practice in one tap. Open it at pregnancy.beachesobgyn.com.',
   },
   {
     q: 'When is my postpartum visit, and what happens at it?',

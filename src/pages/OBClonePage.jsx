@@ -103,7 +103,7 @@ export default function OBClonePage() {
 
       <AppShowcase
         title="The Prenatal Guide app"
-        lede="Our physicians built a pregnancy app for patients of the practice. It follows your pregnancy week by week, using the same schedule of visits and tests we follow in the office."
+        lede="Our physicians built a free pregnancy app. It follows your pregnancy week by week, using the same schedule of visits and tests we follow in the office."
         shots={APP_SHOTS}
         features={APP_FEATURES}
         action={{ label: 'Open the Prenatal Guide', href: 'https://pregnancy.beachesobgyn.com' }}

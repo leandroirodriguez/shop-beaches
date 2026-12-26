@@ -170,7 +170,7 @@ function Surgery({ className, innerRef }) {
     <div ref={innerRef} className={`relative z-20 overflow-hidden bg-surface border-t border-outline-variant/50 ${className}`}>
       <div className={`${WRAP} w-full pt-12 md:py-20`}>
         <Rise className="md:max-w-[52%]">
-          <p className="font-label text-xs uppercase tracking-[0.14em] text-on-surface-variant">At any point in the day</p>
+          <p className="font-label text-xs uppercase tracking-[0.14em] text-on-surface-variant">At any stage</p>
           <h3 className="mt-3 font-headline text-[1.75rem] md:text-[2.25rem] leading-[1.15]">Surgery, if you need it</h3>
           <p className={`${LEDE} mt-4 max-w-xl`}>
             Laparoscopic and da Vinci robotic surgery through small incisions, done by the same doctors you see in

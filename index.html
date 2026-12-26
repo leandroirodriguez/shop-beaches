@@ -14,5 +14,19 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
+
+    <!-- Klara "Message us" messenger. On every public page; left off the
+         staff-only /admin screens. It takes the bottom-right corner, which
+         the pages keep clear for it. -->
+    <script type="text/javascript">
+      if (!/^\/admin(\/|$)/.test(window.location.pathname)) {
+        window.klaraWidget = window.klaraWidget || [];
+        window.klaraWidget.push(["setWidgetId", "3e07681d-2921-4e14-b09b-5ad331582c30"]);
+        var klaraScript = document.createElement("script");
+        klaraScript.type = "text/javascript";
+        klaraScript.src = "https://widget-fe.klara.com/bundle.js";
+        document.body.appendChild(klaraScript);
+      }
+    </script>
   </body>
 </html>

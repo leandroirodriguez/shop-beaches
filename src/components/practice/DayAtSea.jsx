@@ -117,14 +117,14 @@ function paint(layers, p, s, floor) {
   }
 }
 
-// The stretch of page over which the painting stays pinned (wide layout):
-// where it starts, how long it is, and how far through it the page is (0 to 1).
-function pinned(track, pin) {
-  if (!track || !pin) return { start: 0, range: 0, t: 0 }
-  const top = parseFloat(getComputedStyle(pin).top) || 0
+// The stretch of page over which the stage stays pinned (phones, tablets and
+// the wide layout): where it starts, how long it is, and how far through it
+// the page is (0 to 1). `cell` is the pinned block, `track` what it pins within.
+function pinned(track, cell) {
+  if (!track || !cell) return { start: 0, range: 0, t: 0 }
+  const top = parseFloat(getComputedStyle(cell).top) || 0
   const r = track.getBoundingClientRect()
-  const bottom = parseFloat(getComputedStyle(track).paddingBottom) || 0
-  const range = r.height - bottom - pin.offsetHeight
+  const range = r.height - cell.offsetHeight
   return {
     start: window.scrollY + r.top - top,
     range,
@@ -132,8 +132,39 @@ function pinned(track, pin) {
   }
 }
 
+// Surgery is not tied to a time of day, so it sits outside the five stages.
+// It is placed twice and CSS shows one: under the painting, pinned with it,
+// where the painting is pinned (so a tall screen is not left empty below the
+// painting), and after the stages in the two-column layout.
+function Surgery({ className, innerRef }) {
+  return (
+    <div ref={innerRef} className={`relative z-20 overflow-hidden bg-surface border-t border-outline-variant/50 ${className}`}>
+      <div className={`${WRAP} w-full pt-12 md:py-20`}>
+        <Rise className="md:max-w-[52%]">
+          <p className="font-label text-xs uppercase tracking-[0.14em] text-on-surface-variant">At any point in the day</p>
+          <h3 className="mt-3 font-headline text-[1.75rem] md:text-[2.25rem] leading-[1.15]">Surgery, if you need it</h3>
+          <p className={`${LEDE} mt-4 max-w-xl`}>
+            Laparoscopic and da Vinci robotic surgery through small incisions, done by the same doctors you see in
+            the office. Many patients go home the same day.
+          </p>
+          <p className="mt-5">
+            <ArrowLink href="/misclone">Minimally invasive surgery</ArrowLink>
+          </p>
+        </Rise>
+      </div>
+      {/* Cut-out instrument: its shaft runs off the right edge of the page */}
+      <img
+        src="/davinci/vessel-sealer-cutout.webp"
+        alt="da Vinci robotic surgical instrument"
+        loading="lazy"
+        className="block ml-auto mt-4 mb-8 w-[88%] md:m-0 md:absolute md:right-0 md:top-1/2 md:-translate-y-1/2 md:h-[90%] md:max-h-[26rem] md:w-auto md:max-w-[45vw] object-contain object-right"
+      />
+    </div>
+  )
+}
+
 export default function DayAtSea() {
-  const sceneRef = useRef(null)
+  const cellRef = useRef(null)
   const trackRef = useRef(null)
   const paintingRef = useRef(null)
   const afterRef = useRef(null)
@@ -163,7 +194,7 @@ export default function DayAtSea() {
         // The painting is pinned and the text does not move, so progress is
         // how far the page has scrolled through the pinned stretch. Each
         // stage gets an equal share of it, and sits at the middle of its share.
-        const t = pinned(trackRef.current, sceneRef.current).t
+        const t = pinned(trackRef.current, cellRef.current).t
         const p = clamp(t * STAGES.length - 0.5, 0, STAGES.length - 1)
         target = still ? Math.round(p) : p
         setActive(Math.round(p))
@@ -180,11 +211,8 @@ export default function DayAtSea() {
         return
       }
       ceiling = null
-      const vh = window.innerHeight
-      // The line the text is read on: halfway down the space the text has.
-      const line = desk.matches
-        ? vh * 0.55
-        : ((sceneRef.current?.getBoundingClientRect().bottom ?? vh * 0.45) + vh) / 2
+      // Two columns: the line the text is read on, a little below the middle
+      const line = window.innerHeight * 0.55
       const mids = blocks.current.map((el) => {
         const r = el.getBoundingClientRect()
         return r.top + r.height / 2
@@ -269,7 +297,7 @@ export default function DayAtSea() {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const behavior = still ? 'auto' : 'smooth'
     if (window.matchMedia(PANORAMA).matches || !window.matchMedia(DESKTOP).matches) {
-      const { start, range } = pinned(trackRef.current, sceneRef.current)
+      const { start, range } = pinned(trackRef.current, cellRef.current)
       window.scrollTo({ top: start + (range * (i + 0.5)) / STAGES.length, behavior })
       return
     }
@@ -279,8 +307,10 @@ export default function DayAtSea() {
   // The cue under the painting: on to the next stage, or past the last one
   function onward(e) {
     if (active < STAGES.length - 1) return jump(e, active + 1)
+    // Past the pinned stretch, far enough to bring Surgery up under the header
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    afterRef.current?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' })
+    const { start, range } = pinned(trackRef.current, cellRef.current)
+    window.scrollTo({ top: start + range + (afterRef.current?.offsetTop ?? 0), behavior: still ? 'auto' : 'smooth' })
   }
   const upNext = active < STAGES.length - 1 ? STAGES[active + 1].label : 'surgery and the rest of the page'
 
@@ -299,17 +329,18 @@ export default function DayAtSea() {
       </div>
 
       {/* Two columns on a small desktop window. On phones, tablets and wide
-          desktop windows the painting is pinned and the text is laid over it
-          (index.css). */}
+          desktop windows the painting is pinned, with the text laid over it
+          and Surgery under it (index.css). */}
       <div
         ref={(el) => { L.band = el }}
         className="day-band mt-8 lg:mt-12 lg:pt-12"
         style={{ '--day-tint': `rgb(${TINTS[0].join(' ')})`, '--day-horizon': `${HORIZON}%` }}
       >
-      <div ref={trackRef} className={`day-track ${WRAP} lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,33rem)] lg:gap-x-16 xl:gap-x-24`}>
+      <div ref={trackRef} className="day-track">
+      <div ref={cellRef} className={`day-cell ${WRAP} lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,33rem)] lg:gap-x-16 xl:gap-x-24`}>
         {/* Stage buttons and painting stay pinned together, so it is always
             clear which stage is showing and how to get to the others */}
-        <div ref={sceneRef} className="day-pin sticky z-10 lg:order-2 lg:self-start -mx-5 md:mx-0">
+        <div className="day-pin sticky z-10 lg:order-2 lg:self-start -mx-5 md:mx-0">
         <nav aria-label="Stages of care" className="day-nav px-5 md:px-0 lg:py-2.5 lg:pb-4">
           <p className="lg:mb-3 font-label text-xs uppercase tracking-[0.14em] text-on-surface-variant">Where are you now?</p>
           <ul ref={navRef} className="day-chips strip relative flex lg:flex-wrap gap-2 overflow-x-auto -mx-5 px-5 md:mx-0 md:px-0">
@@ -458,32 +489,14 @@ export default function DayAtSea() {
             </li>
           ))}
         </ol>
+        <Surgery className="day-after-in" innerRef={afterRef} />
+      </div>
+      {/* The scrolling that moves the stages on while the block above is pinned */}
+      <div className="day-run" aria-hidden="true" />
       </div>
       </div>
 
-      {/* Surgery is not tied to a time of day, so it sits outside the five stages */}
-      <div ref={afterRef} className="relative z-20 overflow-hidden bg-surface border-t border-outline-variant/50 scroll-mt-20 md:scroll-mt-24 lg:scroll-mt-28">
-        <div className={`${WRAP} pt-12 md:py-20`}>
-          <Rise className="md:max-w-[52%]">
-            <p className="font-label text-xs uppercase tracking-[0.14em] text-on-surface-variant">At any point in the day</p>
-            <h3 className="mt-3 font-headline text-[1.75rem] md:text-[2.25rem] leading-[1.15]">Surgery, if you need it</h3>
-            <p className={`${LEDE} mt-4 max-w-xl`}>
-              Laparoscopic and da Vinci robotic surgery through small incisions, done by the same doctors you see in
-              the office. Many patients go home the same day.
-            </p>
-            <p className="mt-5">
-              <ArrowLink href="/misclone">Minimally invasive surgery</ArrowLink>
-            </p>
-          </Rise>
-        </div>
-        {/* Cut-out instrument: its shaft runs off the right edge of the page */}
-        <img
-          src="/davinci/vessel-sealer-cutout.webp"
-          alt="da Vinci robotic surgical instrument"
-          loading="lazy"
-          className="block ml-auto mt-4 mb-8 w-[88%] md:m-0 md:absolute md:right-0 md:top-1/2 md:-translate-y-1/2 md:h-[90%] md:w-auto md:max-w-[45vw] object-contain object-right"
-        />
-      </div>
+      <Surgery className="day-after-out" />
     </section>
   )
 }

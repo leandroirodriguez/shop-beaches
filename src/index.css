@@ -367,6 +367,8 @@ textarea.input { resize: vertical; min-height: 4rem; line-height: 1.5; }
 @media (min-width: 768px) { .day-band { --day-top: 6rem; } }
 @media (min-width: 1024px) { .day-band { --day-top: 7rem; } }
 .day-pin { top: var(--day-top); }
+/* Surgery is in the page twice; these show the copy that fits the layout */
+.day-after-in, .day-run { display: none; }
 /* Only where the painting is pinned; the two-column layout scrolls its text */
 .day-cue { display: none; height: var(--day-cue-h); }
 @media (prefers-reduced-motion: no-preference) {
@@ -389,22 +391,39 @@ textarea.input { resize: vertical; min-height: 4rem; line-height: 1.5; }
 
 /* ---- Pinned painting with the text laid over it ---- */
 @media (max-width: 1023.98px), (min-width: 1280px) and (min-height: 720px) {
-  /* Painting and text share one cell. The cell is taller than the painting by
-     one stretch of scrolling per stage, and the painting stays pinned for it. */
-  .day-track {
+  /* One block is pinned under the header: the stage buttons and painting,
+     with the text laid over the painting, and Surgery beneath. It is at least
+     as tall as the screen, and Surgery takes whatever height the painting
+     leaves, so a tall screen has no empty band under the painting. On a
+     shorter screen Surgery starts below the fold and comes up when the block
+     is let go. `.day-run` after it is the scrolling that moves the stages on. */
+  .day-band { --day-pad: 1.25rem; }
+  .day-cell {
+    position: sticky;
+    top: var(--day-top);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
     gap: 0;
-    min-height: calc(var(--day-nav-h) + var(--day-scene-h) + var(--day-cue-h) + 5 * var(--day-step));
+    max-width: none;
+    padding-inline: 0;
+    min-height: calc(100vh - var(--day-top));
   }
+  .day-run { display: block; height: calc(5 * var(--day-step)); }
+  .day-pin, .day-list { grid-area: 1 / 1; align-self: start; justify-self: center; position: relative; top: auto; }
+  .day-pin { width: 100%; margin-inline: 0; }
+  .day-list { width: min(calc(100% - 2 * var(--day-pad)), 72.5rem); }
+  .day-after-in { display: flex; flex-direction: column; justify-content: center; grid-area: 2 / 1; }
+  .day-after-out { display: none; }
+  /* Shown from the start: when only its top fits on screen, the usual
+     fade-in on scroll would leave that strip empty */
+  .day-after-in .rise { opacity: 1; transform: none; }
   .day-cue { display: flex; }
-  .day-pin, .day-list { grid-area: 1 / 1; align-self: start; position: sticky; }
   .day-nav { display: flex; height: var(--day-nav-h); padding-block: 0; }
   .day-nav p { margin: 0; white-space: nowrap; }
-  /* The text layer covers the painting exactly and does not scroll */
+  /* The text layer covers the painting exactly */
   .day-list {
-    top: calc(var(--day-top) + var(--day-nav-h));
-    margin-top: var(--day-nav-h); /* below the stage buttons before it pins, too */
+    margin-top: var(--day-nav-h); /* below the stage buttons */
     height: var(--day-scene-h);
     z-index: 20;
     pointer-events: none;
@@ -451,7 +470,17 @@ textarea.input { resize: vertical; min-height: 4rem; line-height: 1.5; }
   .day-copy > p:first-child { color: var(--color-on-surface); }
 }
 
-/* On tablets the painting keeps the page's side margins, and so does the wash */
+/* From tablets up the painting keeps the page's side margins */
+@media (min-width: 768px) {
+  .day-band { --day-pad: 2.5rem; }
+}
+@media (min-width: 768px) and (max-width: 1023.98px), (min-width: 1280px) and (min-height: 720px) {
+  .day-pin { width: min(calc(100% - 2 * var(--day-pad)), 72.5rem); }
+  /* Less padding, so that when only the top of Surgery fits under the
+     painting it is its heading that shows and not an empty strip */
+  .day-after-in > div { padding-block: 2.75rem; }
+}
+/* On tablets the wash keeps those margins too */
 @media (min-width: 768px) and (max-width: 1023.98px) {
   .day-copy::before { inset-inline: 0; }
   .day-copy > * { padding-inline: 1.25rem; }
@@ -474,10 +503,13 @@ textarea.input { resize: vertical; min-height: 4rem; line-height: 1.5; }
   .day-band {
     --day-nav-h: 4rem;
     --day-cue-h: 3rem;
-    --day-scene-h: min(45rem, calc(100svh - var(--day-top) - var(--day-nav-h) - var(--day-cue-h)));
+    /* The painting fills the height the screen has, up to 53rem. On a taller
+       screen it settles at 45rem and Surgery takes the rest. In between it
+       gives height back twice as fast, so Surgery never shows as a thin strip. */
+    --day-room: calc(100svh - var(--day-top) - var(--day-nav-h) - var(--day-cue-h));
+    --day-scene-h: min(var(--day-room), max(45rem, calc(106rem - var(--day-room))));
     --day-step: 60vh;
   }
-  .day-track { padding-bottom: 4rem; min-height: calc(var(--day-nav-h) + var(--day-scene-h) + var(--day-cue-h) + 5 * var(--day-step) + 4rem); }
   .day-cue { height: 3rem; }
   .day-nav { align-items: center; gap: 1.5rem; padding: 0; }
   .day-chips { flex-wrap: nowrap; }

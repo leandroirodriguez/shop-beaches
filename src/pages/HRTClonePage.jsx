@@ -61,7 +61,7 @@ export default function HRTClonePage() {
       <PageHero
         title="Menopause and hormone health"
         lede="Perimenopause and menopause can affect sleep, mood, comfort and sex for years. We evaluate first, and prescribe hormone therapy when it is indicated for you."
-        media={{ slots: ['hormone-health-hero', 'hormone-health'], alt: '' }}
+        media={{ slots: ['hormone-health-hero', 'hormone-health'], alt: '', focus: '62% 50%' }}
       >
         <HeroActions />
       </PageHero>

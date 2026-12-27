@@ -153,6 +153,7 @@ function HeroVideo({ src, poster, alt }) {
  * With no picture it is a plain typographic opening.
  *
  * media: { slots: [photo slot names], fallback, alt, video, poster, contain, wide }
+ *   focus: which part of the picture to keep when the frame crops it, e.g. '20% 50%'
  *
  * `wide` changes the desktop layout only: the picture or video runs the full
  * width of the page in a widescreen band and the text sits over its left
@@ -205,6 +206,7 @@ export function PageHero({ title, lede, media, home = false, children }) {
                 src={src}
                 alt={media.alt}
                 className={`w-full h-full ${media.contain ? 'object-contain p-6 md:p-10' : 'object-cover'}`}
+                style={media.focus ? { objectPosition: media.focus } : undefined}
               />
             )}
           </div>

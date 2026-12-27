@@ -581,19 +581,60 @@ textarea.input { resize: vertical; min-height: 4rem; line-height: 1.5; }
   .day-copy { transform: none !important; transition: none !important; }
 }
 
-/* ---------- "Message us" button ---------- */
-/* Our own copy of the Klara button, used on website addresses Klara has not
-   approved for its pop-up panel (see index.html). Same size and corner as
-   Klara's, so the pages' bottom-right clearance fits both. */
-.klara-link {
+/* ---------- "Message us" button and panel (src/klara.js) ---------- */
+/* Rests as a 48px round icon in the bottom-right corner; the label slides
+   out for a few seconds on load (.is-wide) and on hover or keyboard focus. */
+.klara-btn {
   position: fixed; right: 12px; bottom: 16px; z-index: 2147483000;
-  display: inline-flex; align-items: center; gap: 7px;
-  height: 44px; padding: 0 16px 0 14px; border-radius: 999px;
+  display: inline-flex; align-items: center;
+  height: 48px; min-width: 48px; padding: 0 14px; border-radius: 999px;
   background: #2f5664; color: #fff;
   font: 600 14px/1 Manrope, system-ui, sans-serif; letter-spacing: .01em; white-space: nowrap;
-  box-shadow: 0 4px 10px -4px rgba(22, 36, 44, .55);
+  box-shadow: 0 6px 14px -6px rgba(22, 36, 44, .6);
   transition: background-color .25s ease;
 }
-.klara-link:hover { background: #264854; }
-.klara-link:focus-visible { outline: 2px solid #bb9b72; outline-offset: 2px; }
-@media print { .klara-link { display: none; } }
+.klara-btn svg { flex: none; }
+.klara-btn__label {
+  max-width: 0; opacity: 0; overflow: hidden;
+  transition: max-width .45s cubic-bezier(.2, .7, .2, 1), opacity .3s ease, margin .45s cubic-bezier(.2, .7, .2, 1);
+}
+.klara-btn.is-wide .klara-btn__label,
+.klara-btn:focus-visible .klara-btn__label { max-width: 7rem; opacity: 1; margin-left: 8px; margin-right: 2px; }
+@media (hover: hover) {
+  .klara-btn:hover { background: #264854; }
+  .klara-btn:hover .klara-btn__label { max-width: 7rem; opacity: 1; margin-left: 8px; margin-right: 2px; }
+}
+.klara-btn:focus-visible { outline: 2px solid #bb9b72; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .klara-btn__label { transition: none; } }
+
+/* The panel holds Klara's own secure page. Used only on website addresses
+   Klara has approved; elsewhere the button opens a new tab. */
+.klara-panel {
+  position: fixed; z-index: 2147483001; inset: 0;
+  display: flex; flex-direction: column;
+  background: #fff; color: #16242c;
+}
+.klara-panel[hidden] { display: none; }
+.klara-panel__bar {
+  flex: none; display: flex; align-items: center; gap: 12px;
+  height: 52px; padding: 0 8px 0 16px;
+  background: #2f5664; color: #fff;
+  font: 600 14px/1 Manrope, system-ui, sans-serif;
+}
+.klara-panel__title { display: inline-flex; align-items: center; gap: 8px; margin-right: auto; }
+.klara-panel__tab { font-weight: 500; font-size: 13px; opacity: .85; text-decoration: underline; text-underline-offset: 3px; }
+.klara-panel__tab:hover { opacity: 1; }
+.klara-panel__close { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; color: inherit; cursor: pointer; }
+.klara-panel__close:hover { background: rgba(255, 255, 255, .14); }
+.klara-panel__close:focus-visible, .klara-panel__tab:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.klara-panel iframe { flex: 1; width: 100%; min-height: 0; border: 0; background: #fff; }
+/* Phones: the panel is the whole screen, so the page behind does not scroll */
+@media (max-width: 639px) { html.klara-open { overflow: hidden; } }
+@media (min-width: 640px) {
+  .klara-panel {
+    inset: auto 12px 76px auto; width: 380px; height: min(640px, calc(100vh - 100px));
+    border-radius: 14px; overflow: hidden;
+    box-shadow: 0 24px 60px -20px rgba(22, 36, 44, .5), 0 0 0 1px rgba(47, 86, 100, .12);
+  }
+}
+@media print { .klara-btn, .klara-panel { display: none; } }

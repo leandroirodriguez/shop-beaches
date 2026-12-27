@@ -17,15 +17,67 @@
 
     <!-- Klara "Message us" messenger. On every public page; left off the
          staff-only /admin screens. It takes the bottom-right corner, which
-         the pages keep clear for it. -->
+         the pages keep clear for it.
+
+         Klara only shows its message panel on website addresses the practice
+         has registered with Klara (KLARA_DOMAINS below; ask Klara support to
+         add one). On any other address the panel opens empty, so there we
+         show our own button, which opens Klara's secure message page in a
+         new tab instead. -->
     <script type="text/javascript">
-      if (!/^\/admin(\/|$)/.test(window.location.pathname)) {
+      var KLARA_ID = "3e07681d-2921-4e14-b09b-5ad331582c30";
+      var KLARA_DOMAINS = ["toplinemd.com"];
+      var klaraHere = KLARA_DOMAINS.some(function (d) { return window.location.origin.indexOf(d) !== -1; });
+      if (/^\/admin(\/|$)/.test(window.location.pathname)) {
+        // staff screens: no messenger
+      } else if (!klaraHere) {
+        var klaraLink = document.createElement("a");
+        klaraLink.href = "https://patient.klara.com/#/widget/" + KLARA_ID;
+        klaraLink.target = "_blank";
+        klaraLink.rel = "noopener";
+        klaraLink.className = "klara-link";
+        klaraLink.setAttribute("aria-label", "Message us securely through Klara (opens in a new tab)");
+        klaraLink.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Message us';
+        document.body.appendChild(klaraLink);
+      } else {
         window.klaraWidget = window.klaraWidget || [];
-        window.klaraWidget.push(["setWidgetId", "3e07681d-2921-4e14-b09b-5ad331582c30"]);
+        window.klaraWidget.push(["setWidgetId", KLARA_ID]);
         var klaraScript = document.createElement("script");
         klaraScript.type = "text/javascript";
         klaraScript.src = "https://widget-fe.klara.com/bundle.js";
         document.body.appendChild(klaraScript);
+
+        // Klara draws its button inside a frame of its own, in Klara's purple
+        // and Arial. The frame belongs to this page, so we add a small
+        // stylesheet to it: site teal, site font, same size and position.
+        // If Klara ever changes how the button is built, this simply stops
+        // applying and their default button shows.
+        var klaraCss =
+          '[data-test-id="widget-open-toggle"]{display:inline-flex!important;align-items:center;gap:7px;height:44px!important;margin:0 0 6px!important;padding:0 16px 0 14px!important;border:0!important;border-radius:999px!important;background:#2f5664!important;color:#fff!important;font:600 14px/1 Manrope,system-ui,sans-serif!important;letter-spacing:.01em;white-space:nowrap;cursor:pointer;box-shadow:0 4px 10px -4px rgba(22,36,44,.55);transition:background-color .25s ease}' +
+          '[data-test-id="widget-open-toggle"]:hover{background:#264854!important}' +
+          '[data-test-id="widget-open-toggle"]:focus-visible{outline:2px solid #bb9b72;outline-offset:2px}' +
+          '[data-test-id="widget-open-toggle"]::before{content:"";width:17px;height:17px;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat;--i:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'black\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpath d=\'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z\'/%3E%3C/svg%3E")}' +
+          'button[data-test-id="widget-close-toggle"]{background:#2f5664!important;border-color:#2f5664!important}';
+        var klaraTries = 0;
+        var klaraTimer = setInterval(function () {
+          if (++klaraTries > 150) clearInterval(klaraTimer);
+          var frames = document.querySelectorAll('body > iframe:not([src])');
+          for (var i = 0; i < frames.length; i++) {
+            try {
+              var doc = frames[i].contentDocument;
+              if (!doc || !doc.head || !doc.getElementById('klaraWidgetApp') || doc.getElementById('beaches-klara')) continue;
+              var font = doc.createElement('link');
+              font.rel = 'stylesheet';
+              font.href = 'https://fonts.googleapis.com/css2?family=Manrope:wght@600&display=swap';
+              doc.head.appendChild(font);
+              var style = doc.createElement('style');
+              style.id = 'beaches-klara';
+              style.textContent = klaraCss;
+              doc.head.appendChild(style);
+              clearInterval(klaraTimer);
+            } catch (e) { /* leave Klara's own styling in place */ }
+          }
+        }, 200);
       }
     </script>
   </body>

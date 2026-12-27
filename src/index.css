@@ -580,3 +580,20 @@ textarea.input { resize: vertical; min-height: 4rem; line-height: 1.5; }
 @media (prefers-reduced-motion: reduce) {
   .day-copy { transform: none !important; transition: none !important; }
 }
+
+/* ---------- "Message us" button ---------- */
+/* Our own copy of the Klara button, used on website addresses Klara has not
+   approved for its pop-up panel (see index.html). Same size and corner as
+   Klara's, so the pages' bottom-right clearance fits both. */
+.klara-link {
+  position: fixed; right: 12px; bottom: 16px; z-index: 2147483000;
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 44px; padding: 0 16px 0 14px; border-radius: 999px;
+  background: #2f5664; color: #fff;
+  font: 600 14px/1 Manrope, system-ui, sans-serif; letter-spacing: .01em; white-space: nowrap;
+  box-shadow: 0 4px 10px -4px rgba(22, 36, 44, .55);
+  transition: background-color .25s ease;
+}
+.klara-link:hover { background: #264854; }
+.klara-link:focus-visible { outline: 2px solid #bb9b72; outline-offset: 2px; }
+@media print { .klara-link { display: none; } }

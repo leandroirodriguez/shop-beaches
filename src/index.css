@@ -338,6 +338,50 @@ textarea.input { resize: vertical; min-height: 4rem; line-height: 1.5; }
   );
 }
 
+/* Phone heroes where the picture takes most of the first screen (`tall`
+   in PageHero). The haze sits behind the headline at the top of the
+   picture and is gone by the middle. The phone numbers are repeated just
+   below the picture, so the copy beside the button is hidden there. */
+.hero-wash-tall {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-surface) 92%, transparent) 0%,
+    color-mix(in srgb, var(--color-surface) 82%, transparent) 24%,
+    color-mix(in srgb, var(--color-surface) 35%, transparent) 38%,
+    transparent 50%
+  );
+}
+@media (max-width: 767px) {
+  .hero-tall .hero-call { display: none; }
+}
+
+/* Recolors a hero picture or video in the site's teal. The footage is
+   made grey first; one layer lifts its shadows to deep teal and the next
+   brings its highlights down to sea mist. */
+.hero-tint img,
+.hero-tint video { filter: grayscale(1) contrast(1.06); }
+.hero-tint::before,
+.hero-tint::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.hero-tint::before { background: var(--color-primary); mix-blend-mode: screen; }
+.hero-tint::after { background: #c4dcda; mix-blend-mode: multiply; }
+
+/* Footage moves, so dark parts pass behind the words. The haze over a
+   tinted hero is a little heavier and reaches a little further. */
+.hero-wash-strong {
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--color-surface) 94%, transparent) 0%,
+    color-mix(in srgb, var(--color-surface) 88%, transparent) 32%,
+    color-mix(in srgb, var(--color-surface) 60%, transparent) 52%,
+    transparent 78%
+  );
+}
+
 /* ---------- Practice home: a day at the ocean ---------- */
 /* Each stage's water moves in its own way. The strips are wider than the
    scene so the sideways drift never shows an edge. */
@@ -606,6 +650,18 @@ textarea.input { resize: vertical; min-height: 4rem; line-height: 1.5; }
 }
 .klara-btn:focus-visible { outline: 2px solid #bb9b72; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .klara-btn__label { transition: none; } }
+
+/* When a page points at the button (data-klara, nudgeKlara in src/klara.js)
+   the label slides out and two soft rings spread from it. */
+.klara-btn.is-nudged::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  animation: klara-ring 1.5s cubic-bezier(.2, .7, .2, 1) 2;
+}
+@keyframes klara-ring {
+  from { box-shadow: 0 0 0 0 rgba(47, 86, 100, .55); }
+  to { box-shadow: 0 0 0 18px rgba(47, 86, 100, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .klara-btn.is-nudged::after { animation: none; } }
 
 /* The panel holds Klara's own secure page. Used only on website addresses
    Klara has approved; elsewhere the button opens a new tab. */

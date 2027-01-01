@@ -152,17 +152,39 @@ function HeroVideo({ src, poster, alt }) {
  * Text on the left, one picture on the right (below the text on a phone).
  * With no picture it is a plain typographic opening.
  *
- * media: { slots: [photo slot names], fallback, alt, video, poster, contain, wide }
+ * media: { slots: [photo slot names], fallback, alt, video, poster, contain,
+ *          focus, wide, wideSlots, position, tint, tall }
  *   focus: which part of the picture to keep when the frame crops it, e.g. '20% 50%'
  *
  * `wide` changes the desktop layout only: the picture or video runs the full
  * width of the page in a widescreen band and the text sits over its left
  * side, on a haze of the page color (.hero-wash in index.css).
+ *
+ * `wideSlots` names a second picture made for that band (21:9, subject on
+ * the right, quiet on the left). Desktop loads it instead; phones and
+ * tablets keep the regular 4:3 picture.
+ *
+ * `position` does for the wide picture what `focus` does for the regular
+ * one: it chooses which part survives the crop on very wide screens
+ * (e.g. 'center 30%' keeps more of the top).
+ *
+ * `tall` changes the phone layout only: the picture takes all of the first
+ * screen that the text does not need. The headline sits over its top on a
+ * haze of the page color and the button sits at its foot; the intro
+ * sentence and the phone numbers follow in small type just below it, still
+ * on the first screen.
+ *
+ * `tint` recolors the picture or video in the site's teal, from deep teal
+ * in the shadows to sea mist in the highlights (.hero-tint in index.css).
+ * It is for studio footage on white, which otherwise sits apart from the
+ * painted heroes on the other pages.
  */
 export function PageHero({ title, lede, media, home = false, children }) {
   const src = media ? photo(...(media.slots || [])) || media.fallback : null
   const hasMedia = Boolean(src || media?.video)
   const wide = hasMedia && Boolean(media.wide)
+  const wideSrc = wide && src ? photo(...(media.wideSlots || [])) : null
+  const tall = Boolean(src && media.tall)
   const layout = wide
     ? 'lg:flex lg:items-center lg:min-h-[min(56.25vw,calc(100svh-12rem),44rem)]'
     : hasMedia ? 'lg:grid lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:items-center' : ''
@@ -171,48 +193,85 @@ export function PageHero({ title, lede, media, home = false, children }) {
     : 'lg:aspect-[5/6] lg:max-h-[640px] lg:w-full lg:my-10'
 
   return (
-    <section className={`border-b border-outline-variant/50 ${wide ? 'relative lg:overflow-hidden' : ''}`}>
-      <div className={`${WRAP} ${layout}`}>
-        <div className={`pt-10 pb-9 md:pt-16 md:pb-14 ${wide ? 'relative z-10 lg:py-20 lg:max-w-[36rem]' : hasMedia ? 'lg:py-20' : 'lg:pt-24 lg:pb-20 max-w-4xl'}`}>
+    <section className={`border-b border-outline-variant/50 ${wide ? 'relative lg:overflow-hidden' : ''} ${tall ? 'hero-tall' : ''}`}>
+      <div className={`${WRAP} ${layout} ${tall ? 'max-md:flex max-md:flex-col max-md:min-h-[calc(100svh-10rem)]' : ''}`}>
+        <div
+          className={`pt-10 pb-9 md:pt-16 md:pb-14 ${wide ? 'relative z-10 lg:py-20 lg:max-w-[36rem]' : hasMedia ? 'lg:py-20' : 'lg:pt-24 lg:pb-20 max-w-4xl'} ${
+            tall ? 'max-md:relative max-md:flex max-md:flex-col max-md:flex-1 max-md:min-h-[19rem] max-md:pt-7 max-md:pb-5' : ''
+          }`}
+        >
+          {tall && (
+            <div className="hero-media md:hidden absolute inset-y-0 -inset-x-5 overflow-hidden bg-surface-container" aria-hidden="true">
+              <img
+                src={src}
+                alt=""
+                className="w-full h-full object-cover"
+                style={media.focus ? { objectPosition: media.focus } : undefined}
+              />
+              <div className="hero-wash-tall absolute inset-0" />
+            </div>
+          )}
           <h1
-            className={`hero-in font-headline tracking-[-0.015em] leading-[1.04] ${
+            className={`hero-in relative font-headline tracking-[-0.015em] leading-[1.04] ${
               home ? 'text-[2.6rem] md:text-6xl xl:text-[4.25rem]' : 'text-[2.4rem] md:text-[3.5rem] xl:text-6xl'
             }`}
           >
             {title}
           </h1>
           {lede && (
-            <p className={`hero-in mt-6 md:mt-7 max-w-xl ${LEDE}`} style={{ '--d': '120ms' }}>
+            <p className={`hero-in mt-6 md:mt-7 max-w-xl ${LEDE} ${tall ? 'max-md:hidden' : ''}`} style={{ '--d': '120ms' }}>
               {lede}
             </p>
           )}
           {children && (
-            <div className="hero-in mt-8 md:mt-10" style={{ '--d': '240ms' }}>
+            <div className={`hero-in relative mt-8 md:mt-10 ${tall ? 'max-md:mt-auto' : ''}`} style={{ '--d': '240ms' }}>
               {children}
             </div>
           )}
         </div>
 
+        {tall && (
+          <div className="md:hidden pt-4 pb-8 text-[0.9375rem] leading-[1.5] text-on-surface-variant">
+            {/* The bottom padding is sized so that, on the first screen, only
+                the short phone line sits level with the round Message us
+                button; the intro sentence ends above it. */}
+            {lede && <p>{lede}</p>}
+            {/* Scales down a little on narrow phones so the line ends
+                before the round Message us button in the corner. */}
+            <CallOrText className="mt-2 text-[min(0.9375rem,3.85vw)]" />
+          </div>
+        )}
+
         {hasMedia && (
           <div
             className={`hero-media overflow-hidden -mx-5 md:mx-0 aspect-[3/2] md:aspect-[16/9] ${frame} ${
               media.contain ? 'bg-white' : 'bg-surface-container'
-            }`}
+            } ${media.tint ? 'hero-tint relative' : ''} ${tall ? 'max-md:hidden' : ''}`}
           >
             {media.video && !src ? (
               <HeroVideo src={media.video} poster={media.poster} alt={media.alt} />
             ) : (
-              <img
-                src={src}
-                alt={media.alt}
-                className={`w-full h-full ${media.contain ? 'object-contain p-6 md:p-10' : 'object-cover'}`}
-                style={media.focus ? { objectPosition: media.focus } : undefined}
-              />
+              <picture className="contents">
+                {wideSrc && <source media="(min-width: 1024px)" srcSet={wideSrc} />}
+                <img
+                  src={src}
+                  alt={media.alt}
+                  className={`w-full h-full ${media.contain ? 'object-contain p-6 md:p-10' : 'object-cover'} ${
+                    media.focus ? '[object-position:var(--hero-focus)]' : ''
+                  } ${wideSrc ? 'lg:[object-position:var(--hero-pos)]' : ''}`}
+                  style={{ '--hero-focus': media.focus, '--hero-pos': media.position || '50% 50%' }}
+                />
+              </picture>
             )}
           </div>
         )}
       </div>
-      {wide && <div className="hero-wash hidden lg:block absolute inset-0 pointer-events-none" aria-hidden="true" />}
+      {wide && (
+        <div
+          className={`hero-wash ${media.tint ? 'hero-wash-strong' : ''} hidden lg:block absolute inset-0 pointer-events-none`}
+          aria-hidden="true"
+        />
+      )}
     </section>
   )
 }
@@ -222,7 +281,7 @@ export function HeroActions({ cta = 'Request an appointment', href = APPOINTMENT
   return (
     <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-x-7 gap-y-4">
       <Button href={href} className="w-full sm:w-auto shrink-0">{cta}</Button>
-      <CallOrText className="text-on-surface-variant" />
+      <CallOrText className="hero-call text-on-surface-variant" />
     </div>
   )
 }

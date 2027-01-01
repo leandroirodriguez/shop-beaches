@@ -48,6 +48,9 @@ function BrollVideo() {
     const video = ref.current
     if (!video || typeof IntersectionObserver === 'undefined') return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData) return
+    // Tablets and desktops already play this footage at the top of the page;
+    // here they keep the still frame so the same clip does not run twice.
+    if (window.matchMedia('(min-width: 768px)').matches) return
     const io = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
         if (!video.src) video.src = '/davinci/broll.mp4'
@@ -80,9 +83,11 @@ export default function MISClonePage() {
         title="Minimally Invasive Surgery in Jacksonville Beach, Florida"
         lede="Laparoscopic, hysteroscopic and da Vinci robotic surgery through small incisions, performed by your own physician."
         media={{
-          fallback: '/davinci/arms-fan.jpg',
-          alt: 'The da Vinci Xi’s articulated arms extended over the operating field',
-          contain: true,
+          video: '/davinci/broll.mp4',
+          poster: '/davinci/arms-fan.jpg',
+          alt: 'Close-up footage of the da Vinci system’s arms moving',
+          wide: true,
+          tint: true,
         }}
       >
         <HeroActions />

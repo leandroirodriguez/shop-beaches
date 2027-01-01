@@ -11,10 +11,15 @@
 //     is. If it is, the page opens in a panel here; if not (or if the check
 //     fails), the button is a plain link that opens Klara in a new tab.
 //   - Left off the staff-only /admin screens.
+//   - A page can point at the button. A link marked data-klara="open" opens
+//     Klara exactly as the button does, and hovering or focusing it makes
+//     the button show its label and send out two soft rings. nudgeKlara()
+//     does the same from code, for when a "message us" section scrolls
+//     into view.
 
 const WIDGET_ID = '3e07681d-2921-4e14-b09b-5ad331582c30'
 const KLARA_ORIGIN = 'https://patient.klara.com'
-const KLARA_URL = `${KLARA_ORIGIN}/#/widget/${WIDGET_ID}`
+export const KLARA_URL = `${KLARA_ORIGIN}/#/widget/${WIDGET_ID}`
 const CACHE_KEY = 'klara-approved'
 
 const ICON =
@@ -37,6 +42,11 @@ async function checkApproved() {
   }
 }
 
+/** Draw the eye to the button for a few seconds. Safe to call anywhere. */
+export function nudgeKlara() {
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('klara:nudge'))
+}
+
 export function mountKlara() {
   if (typeof window === 'undefined') return
   if (/^\/admin(\/|$)/.test(window.location.pathname)) return
@@ -53,7 +63,7 @@ export function mountKlara() {
 
   // Show the label briefly, then rest as the round icon
   const shrink = () => {
-    button.classList.remove('is-wide')
+    if (!button.classList.contains('is-nudged')) button.classList.remove('is-wide')
     window.removeEventListener('scroll', onScroll)
   }
   const onScroll = () => { if (window.scrollY > 40) shrink() }
@@ -97,6 +107,7 @@ export function mountKlara() {
       panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') close() })
     }
     panel.hidden = false
+    button.classList.remove('is-nudged')
     document.documentElement.classList.add('klara-open')
     button.setAttribute('aria-expanded', 'true')
     panel.querySelector('.klara-panel__close').focus()
@@ -116,5 +127,31 @@ export function mountKlara() {
     e.preventDefault()
     if (panel && !panel.hidden) close()
     else open()
+  })
+
+  // Pointing at the button from the page
+  let nudgedAt = 0
+  let nudgeTimer = 0
+  function nudge() {
+    if (panel && !panel.hidden) return
+    const now = Date.now()
+    if (now - nudgedAt < 4500) return
+    nudgedAt = now
+    button.classList.remove('is-nudged')
+    void button.offsetWidth // restart the rings
+    button.classList.add('is-wide', 'is-nudged')
+    window.clearTimeout(nudgeTimer)
+    nudgeTimer = window.setTimeout(() => button.classList.remove('is-wide', 'is-nudged'), 3600)
+  }
+  const marked = (e) => (e.target instanceof Element ? e.target.closest('[data-klara]') : null)
+  window.addEventListener('klara:nudge', nudge)
+  document.addEventListener('pointerover', (e) => { if (marked(e)) nudge() })
+  document.addEventListener('focusin', (e) => { if (marked(e)) nudge() })
+  document.addEventListener('click', (e) => {
+    const link = marked(e)
+    if (!link || link.dataset.klara !== 'open') return
+    if (!klara.approved) return // its own link opens Klara in a new tab
+    e.preventDefault()
+    open()
   })
 }

@@ -14,6 +14,12 @@ the site the next time it builds. JPG, PNG or WebP all work. No code changes.
 Optional: add `obstetrics-hero`, `gynecology-hero` or `hormone-health-hero`
 to use a different picture at the top of that page than on the home tile.
 
+Desktop only: `obstetrics-wide`, `gynecology-wide` and `hormone-health-wide`
+are the full-width pictures behind the headline at the top of those pages.
+Shape 21:9, about 2560 pixels wide, with the subject in the right third and
+the left half left quiet, because the headline sits over it. Phones and
+tablets keep using the 4:3 picture.
+
 Rules for this folder:
 
 - No people, unless it is a real photograph of our own staff or office.

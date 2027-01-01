@@ -5,8 +5,8 @@ import { useEffect } from 'react'
 import { PracticePage, PageHero, Button, ArrowLink, Split, Closing, Rise } from '../components/practice/kit'
 import { PHONE, TEXT, LEDE } from '../components/practice/tokens'
 import InsuranceCheck from '../components/practice/InsuranceCheck'
+import { KLARA_URL, nudgeKlara } from '../klara.js'
 
-const LIVE_NEW_PATIENTS = 'https://www.toplinemd.com/beaches-obgyn/new-patients/'
 
 const CONTACT_METHODS = [
   {
@@ -24,8 +24,9 @@ const CONTACT_METHODS = [
   {
     label: 'Message',
     value: 'Send a secure message',
-    href: LIVE_NEW_PATIENTS,
-    text: 'Use the message button on our site. No phone call needed.',
+    href: KLARA_URL,
+    klara: true,
+    text: 'Opens our secure message window. No phone call needed.',
   },
 ]
 
@@ -68,6 +69,20 @@ export default function NewClonePage() {
     })
   }, [])
 
+  // When the "Send a secure message" row scrolls into view, the Message us
+  // button in the corner shows itself once, so the two read as one thing.
+  useEffect(() => {
+    const row = document.querySelector('[data-klara="open"]')
+    if (!row || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      nudgeKlara()
+      io.disconnect()
+    }, { threshold: 0.9 })
+    io.observe(row)
+    return () => io.disconnect()
+  }, [])
+
   return (
     <PracticePage>
       <PageHero
@@ -94,7 +109,11 @@ export default function NewClonePage() {
           {CONTACT_METHODS.map((m, i) => (
             <Rise key={m.label} delay={i * 70} className="relative">
               <span className="draw absolute inset-x-0 top-0 h-px bg-outline-variant" />
-              <a href={m.href} className="group grid grid-cols-[4.5rem_1fr_auto] items-baseline gap-x-4 py-6">
+              <a
+                href={m.href}
+                {...(m.klara ? { 'data-klara': 'open', target: '_blank', rel: 'noopener' } : {})}
+                className="group grid grid-cols-[4.5rem_1fr_auto] items-baseline gap-x-4 py-6"
+              >
                 <span className="text-sm text-on-surface-variant">{m.label}</span>
                 <span>
                   <span className="block font-headline text-2xl md:text-[1.75rem] leading-tight text-primary">

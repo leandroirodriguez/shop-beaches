@@ -153,7 +153,7 @@ function HeroVideo({ src, poster, alt }) {
  * With no picture it is a plain typographic opening.
  *
  * media: { slots: [photo slot names], fallback, alt, video, poster, contain,
- *          focus, wide, wideSlots, position, tint, tall }
+ *          focus, wide, wideSlots, position, tint, tall, tallSlots, tallPosition }
  *   focus: which part of the picture to keep when the frame crops it, e.g. '20% 50%'
  *
  * `wide` changes the desktop layout only: the picture or video runs the full
@@ -172,7 +172,9 @@ function HeroVideo({ src, poster, alt }) {
  * screen that the text does not need. The headline sits over its top on a
  * haze of the page color and the button sits at its foot; the intro
  * sentence and the phone numbers follow in small type just below it, still
- * on the first screen.
+ * on the first screen. `tallSlots` names a picture made for that frame
+ * (4:5, open sky in the upper half, sun low over the horizon) and
+ * `tallPosition` is its object-position.
  *
  * `tint` recolors the picture or video in the site's teal, from deep teal
  * in the shadows to sea mist in the highlights (.hero-tint in index.css).
@@ -185,6 +187,7 @@ export function PageHero({ title, lede, media, home = false, children }) {
   const wide = hasMedia && Boolean(media.wide)
   const wideSrc = wide && src ? photo(...(media.wideSlots || [])) : null
   const tall = Boolean(src && media.tall)
+  const tallSrc = tall ? photo(...(media.tallSlots || [])) : null
   const layout = wide
     ? 'lg:flex lg:items-center lg:min-h-[min(56.25vw,calc(100svh-12rem),44rem)]'
     : hasMedia ? 'lg:grid lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:items-center' : ''
@@ -203,10 +206,10 @@ export function PageHero({ title, lede, media, home = false, children }) {
           {tall && (
             <div className="hero-media md:hidden absolute inset-y-0 -inset-x-5 overflow-hidden bg-surface-container" aria-hidden="true">
               <img
-                src={src}
+                src={tallSrc || src}
                 alt=""
                 className="w-full h-full object-cover"
-                style={media.focus ? { objectPosition: media.focus } : undefined}
+                style={{ objectPosition: tallSrc ? media.tallPosition : media.focus }}
               />
               <div className="hero-wash-tall absolute inset-0" />
             </div>
@@ -224,7 +227,7 @@ export function PageHero({ title, lede, media, home = false, children }) {
             </p>
           )}
           {children && (
-            <div className={`hero-in relative mt-8 md:mt-10 ${tall ? 'max-md:mt-auto' : ''}`} style={{ '--d': '240ms' }}>
+            <div className={`hero-in relative mt-8 md:mt-10 ${tall ? 'hero-tall-actions max-md:mt-auto' : ''}`} style={{ '--d': '240ms' }}>
               {children}
             </div>
           )}

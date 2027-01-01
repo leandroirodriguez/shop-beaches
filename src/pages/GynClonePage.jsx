@@ -67,7 +67,7 @@ export default function GynClonePage() {
       <PageHero
         title="Gynecology in Jacksonville Beach, Florida"
         lede="Annual exams, contraception, fibroids, fertility evaluation and breast concerns, for patients from their teens through menopause."
-        media={{ slots: ['gynecology-hero', 'gynecology'], alt: '', wide: true, wideSlots: ['gynecology-wide'], position: 'center 35%' }}
+        media={{ slots: ['gynecology-hero', 'gynecology'], alt: '', wide: true, wideSlots: ['gynecology-wide'], position: 'center 35%', tall: true, tallSlots: ['gynecology-tall'], tallPosition: '50% 60%' }}
       >
         <HeroActions />
       </PageHero>

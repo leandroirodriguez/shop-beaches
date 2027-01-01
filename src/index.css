@@ -353,6 +353,13 @@ textarea.input { resize: vertical; min-height: 4rem; line-height: 1.5; }
 }
 @media (max-width: 767px) {
   .hero-tall .hero-call { display: none; }
+  /* The teal button nearly matches dark water, so over the picture it
+     gets a sand-colored rim and a soft shadow to stand clear of it. */
+  .hero-tall-actions a {
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, var(--color-surface) 90%, transparent),
+      0 12px 24px -12px rgba(22, 36, 44, 0.7);
+  }
 }
 
 /* Recolors a hero picture or video in the site's teal. The footage is

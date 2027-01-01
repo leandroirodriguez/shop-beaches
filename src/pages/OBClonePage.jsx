@@ -58,7 +58,7 @@ export default function OBClonePage() {
       <PageHero
         title="Obstetrics in Jacksonville Beach, Florida"
         lede="Prenatal care in our offices and delivery at Baptist Medical Center Beaches. You meet every physician who might deliver your baby before the day comes."
-        media={{ slots: ['obstetrics-hero', 'obstetrics'], alt: '', wide: true, wideSlots: ['obstetrics-wide'], position: 'center 30%', tall: true }}
+        media={{ slots: ['obstetrics-hero', 'obstetrics'], alt: '', wide: true, wideSlots: ['obstetrics-wide'], position: 'center 30%', tall: true, tallSlots: ['obstetrics-tall'], tallPosition: '50% 60%' }}
       >
         <HeroActions />
       </PageHero>

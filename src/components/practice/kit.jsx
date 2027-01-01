@@ -119,6 +119,31 @@ export function CallOrText({ className = '' }) {
   )
 }
 
+/**
+ * The two numbers as they appear in the bar at the top of every page: a
+ * handset and a number, a speech bubble and a number. Used under the phone
+ * heroes so the two read as the same thing.
+ */
+export function CallTextIcons({ className = '' }) {
+  const link = 'inline-flex items-center gap-2 py-2.5 -my-2.5 whitespace-nowrap'
+  return (
+    <p className={`flex items-center justify-center gap-4 font-label tracking-[0.12em] text-primary ${className}`}>
+      <a href={PHONE.href} aria-label={`Call ${PHONE.label}`} className={link}>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 4.18 2 2 0 0 1 4.06 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.22a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <span><span className="hidden min-[400px]:inline">CALL </span>{PHONE.label}</span>
+      </a>
+      <a href={TEXT.href} aria-label={`Text ${TEXT.label}`} className={link}>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <span><span className="hidden min-[400px]:inline">TEXT </span>{TEXT.label}</span>
+      </a>
+    </p>
+  )
+}
+
 /* ---------- Hero ---------- */
 
 // The flyover is real drone footage of Jacksonville Beach. Phones, visitors
@@ -170,9 +195,9 @@ function HeroVideo({ src, poster, alt }) {
  *
  * `tall` changes the phone layout only: the picture takes all of the first
  * screen that the text does not need. The headline sits over its top on a
- * haze of the page color and the button sits at its foot; the intro
- * sentence and the phone numbers follow in small type just below it, still
- * on the first screen. `tallSlots` names a picture made for that frame
+ * haze of the page color and the button sits at its foot. Under it, still
+ * on the first screen, are the phone numbers and a moving arrow; the intro
+ * sentence comes next, just below the first screen. `tallSlots` names a picture made for that frame
  * (4:5, open sky in the upper half, sun low over the horizon) and
  * `tallPosition` is its object-position.
  *
@@ -188,6 +213,7 @@ export function PageHero({ title, lede, media, home = false, children }) {
   const wideSrc = wide && src ? photo(...(media.wideSlots || [])) : null
   const tall = Boolean(src && media.tall)
   const tallSrc = tall ? photo(...(media.tallSlots || [])) : null
+  const more = useRef(null)
   const layout = wide
     ? 'lg:flex lg:items-center lg:min-h-[min(56.25vw,calc(100svh-12rem),44rem)]'
     : hasMedia ? 'lg:grid lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:items-center' : ''
@@ -234,14 +260,27 @@ export function PageHero({ title, lede, media, home = false, children }) {
         </div>
 
         {tall && (
-          <div className="md:hidden pt-4 pb-8 text-[0.9375rem] leading-[1.5] text-on-surface-variant">
-            {/* The bottom padding is sized so that, on the first screen, only
-                the short phone line sits level with the round Message us
-                button; the intro sentence ends above it. */}
-            {lede && <p>{lede}</p>}
-            {/* Scales down a little on narrow phones so the line ends
-                before the round Message us button in the corner. */}
-            <CallOrText className="mt-2 text-[min(0.9375rem,3.85vw)]" />
+          <div className="md:hidden pt-3 pb-2.5 text-on-surface-variant">
+            {/* Centered, like the button above and the arrow below, in the
+                same form as the bar at the top of the page. It sits just
+                above the level of the round Message us button. */}
+            <CallTextIcons className="h-[1.4rem] text-[0.75rem]" />
+            {/* Same moving arrow as the home page: there is more below. It
+                sits in the middle, clear of the Message us button, and far
+                enough under the phone line that the button's label, which
+                shows for a few seconds on load, does not cover the numbers. */}
+            <button
+              type="button"
+              onClick={() => more.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+              aria-label="Go on to the rest of the page"
+              className="mt-5 flex w-full justify-center"
+            >
+              <span className="day-cue-arrow grid place-items-center size-9 rounded-full border border-outline-variant bg-white/60 text-primary">
+                <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M8 2.5v11M3.5 9 8 13.5 12.5 9" />
+                </svg>
+              </span>
+            </button>
           </div>
         )}
 
@@ -269,6 +308,11 @@ export function PageHero({ title, lede, media, home = false, children }) {
           </div>
         )}
       </div>
+      {tall && (
+        <div ref={more} className={`md:hidden scroll-mt-20 ${WRAP} ${lede ? 'pt-7 pb-8' : ''}`}>
+          {lede && <p className={LEDE}>{lede}</p>}
+        </div>
+      )}
       {wide && (
         <div
           className={`hero-wash ${media.tint ? 'hero-wash-strong' : ''} hidden lg:block absolute inset-0 pointer-events-none`}

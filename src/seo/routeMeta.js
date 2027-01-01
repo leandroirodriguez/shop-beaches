@@ -1,3 +1,5 @@
+import { BLOG_POSTS, postPath } from '../content/blog.js'
+
 /**
  * Per-route title, description and canonical path.
  *
@@ -96,6 +98,17 @@ export const ROUTE_META = {
       'Two offices: Roberts Drive in Jacksonville Beach and RG Skinner Parkway in Jacksonville. Call (904) 241-9775 or text (904) 441-6725.',
   },
 
+  '/blogclone': {
+    title: 'Blog | Beaches OBGYN, Jacksonville Beach FL',
+    description:
+      'News from Beaches OBGYN and answers to the questions our patients ask most, from the physicians and nurse practitioners in Jacksonville Beach.',
+  },
+
+  // One entry per post, from src/content/blog.js
+  ...Object.fromEntries(
+    BLOG_POSTS.map(post => [postPath(post.slug), { title: `${post.title} | Beaches OBGYN`, description: post.description }]),
+  ),
+
   '/shop': {
     title: 'Shop All | Beaches OBGYN',
     description:
@@ -130,6 +143,8 @@ export const PRACTICE_ROUTES = [
   '/aboutclone',
   '/newclone',
   '/contactclone',
+  '/blogclone',
+  ...BLOG_POSTS.map(post => postPath(post.slug)),
 ]
 
 export const PRERENDER_ROUTES = PRACTICE_ROUTES

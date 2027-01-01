@@ -52,7 +52,7 @@ const NAV = [
     label: 'Patient Resources',
     href: 'https://www.toplinemd.com/beaches-obgyn/new-patients/',
     children: [
-      { label: 'Blog', href: 'https://www.toplinemd.com/beaches-obgyn/blog/' },
+      { label: 'Blog', href: '/blogclone' },
       { label: 'New Patients', href: '/newclone' },
       { label: 'Terms and Policies', href: 'https://www.toplinemd.com/practice-terms-policies/' },
     ],

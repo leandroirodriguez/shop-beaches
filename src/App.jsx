@@ -28,12 +28,16 @@ import ContactClonePage from './pages/ContactClonePage'
 import OBClonePage from './pages/OBClonePage'
 import GynClonePage from './pages/GynClonePage'
 import HRTClonePage from './pages/HRTClonePage'
+import BlogClonePage from './pages/BlogClonePage'
+import BlogPostClonePage from './pages/BlogPostClonePage'
 
 export default function App() {
   const { pathname } = useLocation()
   // Admin pages and the hidden /mainclone prototype render standalone,
   // without the shop chrome
-  const isPractice = PRACTICE_ROUTES.includes(pathname)
+  // /blogclone/<slug> counts too, so a mistyped post link still gets the
+  // practice chrome and its own not-found message.
+  const isPractice = PRACTICE_ROUTES.includes(pathname) || pathname.startsWith('/blogclone/')
   const isStandalone = pathname.startsWith('/admin') || isPractice
 
   return (
@@ -58,6 +62,8 @@ export default function App() {
           <Route path="/obclone" element={<OBClonePage />} />
           <Route path="/gynclone" element={<GynClonePage />} />
           <Route path="/hrtclone" element={<HRTClonePage />} />
+          <Route path="/blogclone" element={<BlogClonePage />} />
+          <Route path="/blogclone/:slug" element={<BlogPostClonePage />} />
           <Route path="/shop" element={<AllProductsPage />} />
           <Route path="/category/:slug" element={<CategoryPage />} />
           <Route path="/product/:slug" element={<ProductPage />} />

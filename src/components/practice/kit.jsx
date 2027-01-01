@@ -211,8 +211,10 @@ export function PageHero({ title, lede, media, home = false, children }) {
   const hasMedia = Boolean(src || media?.video)
   const wide = hasMedia && Boolean(media.wide)
   const wideSrc = wide && src ? photo(...(media.wideSlots || [])) : null
-  const tall = Boolean(src && media.tall)
-  const tallSrc = tall ? photo(...(media.tallSlots || [])) : null
+  // A video hero has no picture of its own on a phone; its still frame
+  // (the poster) stands in.
+  const tallSrc = media?.tall ? photo(...(media.tallSlots || [])) || src || media.poster : null
+  const tall = Boolean(tallSrc)
   const more = useRef(null)
   const layout = wide
     ? 'lg:flex lg:items-center lg:min-h-[min(56.25vw,calc(100svh-12rem),44rem)]'
@@ -231,12 +233,14 @@ export function PageHero({ title, lede, media, home = false, children }) {
         >
           {tall && (
             <div className="hero-media md:hidden absolute inset-y-0 -inset-x-5 overflow-hidden bg-surface-container" aria-hidden="true">
-              <img
-                src={tallSrc || src}
-                alt=""
-                className="w-full h-full object-cover"
-                style={{ objectPosition: tallSrc ? media.tallPosition : media.focus }}
-              />
+              <div className={`absolute inset-0 ${media.tint ? 'hero-tint' : ''}`}>
+                <img
+                  src={tallSrc}
+                  alt=""
+                  className="w-full h-full object-cover"
+                  style={{ objectPosition: media.tallPosition || media.focus }}
+                />
+              </div>
               <div className="hero-wash-tall absolute inset-0" />
             </div>
           )}

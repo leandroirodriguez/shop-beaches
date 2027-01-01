@@ -88,6 +88,9 @@ export default function MISClonePage() {
           alt: 'Close-up footage of the da Vinci system’s arms moving',
           wide: true,
           tint: true,
+          tall: true,
+          tallSlots: ['surgery-tall'],
+          tallPosition: '40% 100%',
         }}
       >
         <HeroActions />

@@ -2,7 +2,6 @@
 // shop's coastal palette and type system. Header and footer come from
 // PracticeChrome unchanged.
 
-import { useRef } from 'react'
 import { APPOINTMENT_URL } from '../components/PracticeChrome'
 import { PracticePage, PageHero, HeroActions, Rise, Button, ArrowLink, CallOrText } from '../components/practice/kit'
 import { WRAP, H2, LEDE } from '../components/practice/tokens'
@@ -23,6 +22,44 @@ const CLINICIANS = [
   { name: 'Katherine Dorsey', slug: 'dorsey', credentials: 'APRN', line: 'Leads our wellness and weight-loss program.' },
   { name: 'John Bordelon', slug: 'bordelon', credentials: 'MD, FACOG', line: 'Founding physician of Beaches OBGYN.', note: 'Retired August 2026' },
 ]
+
+// Small portraits of everyone now seeing patients, right under the hero:
+// patients here often know the doctors by sight. Each opens that
+// provider's bio on the About page.
+function ProviderStrip() {
+  const current = CLINICIANS.filter(d => !d.note)
+  return (
+    <nav aria-label="Our providers" className="border-b border-outline-variant/50 bg-surface-container-lowest">
+      <div className={`${WRAP} py-6 md:py-8`}>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <p className="text-sm text-on-surface-variant">Seven physicians and three nurse practitioners</p>
+          <ArrowLink href="/aboutclone" className="text-sm">Meet them</ArrowLink>
+        </div>
+        <div className="strip mt-4 -mx-5 px-5 md:mx-0 md:px-0 flex md:grid md:grid-cols-10 gap-3 overflow-x-auto md:overflow-visible">
+          {current.map((d, i) => (
+            <a
+              key={d.slug}
+              href={`/aboutclone#${d.slug}`}
+              className="group hero-in shrink-0 w-[5.5rem] md:w-auto"
+              style={{ '--d': `${300 + i * 45}ms` }}
+            >
+              <div className="aspect-[4/5] overflow-hidden bg-surface-container">
+                <img
+                  src={`/providers/${d.slug}.jpg`}
+                  alt=""
+                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                />
+              </div>
+              <p className="mt-2 text-xs leading-tight whitespace-nowrap text-on-surface-variant group-hover:text-primary transition-colors">
+                {d.credentials === 'APRN' ? `${d.name.split(' ').pop()}, APRN` : `Dr. ${d.name.split(' ').pop()}`}
+              </p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </nav>
+  )
+}
 
 const REVIEWS = { rating: '4.8', count: '1,517', url: 'https://share.google/FYrlh9BwE5FjjqBus' }
 
@@ -46,13 +83,6 @@ const OFFICES = [
 ]
 
 export default function MainClonePage() {
-  const trackRef = useRef(null)
-
-  function scrollTrack(dir) {
-    const el = trackRef.current
-    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: 'smooth' })
-  }
-
   return (
     <PracticePage>
       <PageHero
@@ -60,14 +90,24 @@ export default function MainClonePage() {
         title="Your physicians. Your neighbors."
         lede="Independent, physician-owned women’s healthcare in Jacksonville Beach since 1997."
         media={{
-          slots: ['home-hero'],
+          slots: ['home-walkway', 'home-hero'],
           video: '/hero/jax-flyover.mp4',
           poster: '/hero/jax-beach.jpg',
-          alt: 'Jacksonville Beach and its pier seen from above the dunes',
+          alt: 'A dune walkover down to the ocean at Jacksonville Beach at dusk',
+          focus: '62% 85%',
+          wide: true,
+          wideSlots: ['home-wide'],
+          position: 'center 70%',
+          tall: true,
+          tallSlots: ['home-tall'],
+          tallPosition: '40% 100%',
         }}
       >
         <HeroActions />
       </PageHero>
+
+      {/* ---------- The faces, right under the hero ---------- */}
+      <ProviderStrip />
 
       {/* ---------- Services, as a day at the ocean ---------- */}
       <DayAtSea />
@@ -109,59 +149,6 @@ export default function MainClonePage() {
               </dd>
             </Rise>
           </dl>
-        </div>
-      </section>
-
-      {/* ---------- Clinicians ---------- */}
-      <section id="physicians" className="scroll-mt-28 overflow-hidden">
-        <div className={`${WRAP} py-14 md:py-24`}>
-          <Rise className="flex items-end justify-between gap-6">
-            <div>
-              <h2 className={H2}>Our physicians and nurse practitioners</h2>
-              <ArrowLink href="/aboutclone" className="mt-3">Read their full bios</ArrowLink>
-            </div>
-            <div className="hidden md:flex gap-3 pb-2">
-              {[[-1, 'Previous providers', '←'], [1, 'Next providers', '→']].map(([dir, label, glyph]) => (
-                <button
-                  key={label}
-                  type="button"
-                  onClick={() => scrollTrack(dir)}
-                  aria-label={label}
-                  className="w-12 h-12 rounded-full border border-outline-variant text-on-surface hover:bg-primary hover:text-on-primary hover:border-primary transition-colors duration-300"
-                >
-                  {glyph}
-                </button>
-              ))}
-            </div>
-          </Rise>
-
-          <Rise
-            className="mt-9 md:mt-12 -mx-5 md:mx-0"
-          >
-            <div
-              ref={trackRef}
-              className="strip flex gap-4 md:gap-5 overflow-x-auto snap-x snap-mandatory px-5 md:px-0 scroll-pl-5 md:scroll-pl-0"
-            >
-              {CLINICIANS.map(d => (
-                <a key={d.name} href={`/aboutclone#${d.slug}`} className="group snap-start shrink-0 w-[68vw] max-w-[17rem] md:w-72 md:max-w-none">
-                  <div className="aspect-[4/5] overflow-hidden bg-surface-container">
-                    <img
-                      src={`/providers/${d.slug}.jpg`}
-                      alt={`Portrait of ${d.name}`}
-                      loading="lazy"
-                      className="w-full h-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.04]"
-                    />
-                  </div>
-                  <h3 className="mt-4 font-headline text-xl leading-snug">
-                    <span className="link-draw">{d.name}</span>
-                    <span className="text-on-surface-variant text-base">, {d.credentials}</span>
-                  </h3>
-                  <p className="mt-1.5 text-sm text-on-surface-variant leading-relaxed">{d.line}</p>
-                  {d.note && <p className="mt-1.5 text-sm text-secondary">{d.note}</p>}
-                </a>
-              ))}
-            </div>
-          </Rise>
         </div>
       </section>
 

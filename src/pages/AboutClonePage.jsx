@@ -181,7 +181,7 @@ export default function AboutClonePage() {
               <a
                 key={bio.name}
                 href={`#${slugOf(bio.name)}`}
-                className="group hero-in shrink-0 w-20 md:w-auto"
+                className="group hero-in shrink-0 w-[5.5rem] md:w-auto"
                 style={{ '--d': `${300 + i * 45}ms` }}
               >
                 <div className="aspect-[4/5] overflow-hidden bg-surface-container">
@@ -191,8 +191,8 @@ export default function AboutClonePage() {
                     className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
                   />
                 </div>
-                <p className="mt-2 text-xs leading-tight text-on-surface-variant group-hover:text-primary transition-colors">
-                  {bio.name.split(' ').pop()}
+                <p className="mt-2 text-xs leading-tight whitespace-nowrap text-on-surface-variant group-hover:text-primary transition-colors">
+                  {bio.credentials === 'APRN' ? `${bio.name.split(' ').pop()}, APRN` : `Dr. ${bio.name.split(' ').pop()}`}
                 </p>
               </a>
             ))}

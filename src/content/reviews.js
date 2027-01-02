@@ -43,6 +43,18 @@ export const QUOTES = [
     about: 'Malinda Moussa, APRN',
   },
   {
+    quote: 'She was very kind, welcoming, and accommodating throughout my visit. She made me feel comfortable and took the time to listen and answer my questions. I would definitely recommend her to anyone looking for a caring OB-GYN.',
+    about: 'Dr. Miller',
+  },
+  {
+    quote: 'Long time patient but my first time with Katherine Dorsey and she was amazing! Very thorough, caring and efficient. The office is nice and the staff is very friendly.',
+    about: 'Katherine Dorsey, APRN',
+  },
+  {
+    quote: 'She took her time listening to my concerns and took care of my needs! Highly recommend this office!',
+    about: 'Dr. Fischer',
+  },
+  {
     quote: 'Beaches OBGYN is a great practice for women of all ages and stages. Great location, nice office, wonderful staff.',
   },
 ]

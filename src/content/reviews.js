@@ -77,16 +77,18 @@ export function useGoogleRating() {
   return value
 }
 
-// One quote per visit. The first render (and the prerendered page) always
-// uses the first quote, so the server and browser agree; the pick happens
-// after that.
+// One quote per visit, picked at random, and `next()` steps through the
+// rest in order so a reader who keeps going sees every one. The first
+// render (and the prerendered page) always uses the first quote, so the
+// server and browser agree; the random pick happens after that.
 export function useRotatingQuote() {
-  const [quote, setQuote] = useState(QUOTES[0])
+  const [index, setIndex] = useState(0)
   useEffect(() => {
     if (QUOTES.length < 2) return
-    const pick = QUOTES[Math.floor(Math.random() * QUOTES.length)]
-    const id = requestAnimationFrame(() => setQuote(pick))
+    const start = Math.floor(Math.random() * QUOTES.length)
+    const id = requestAnimationFrame(() => setIndex(start))
     return () => cancelAnimationFrame(id)
   }, [])
-  return quote
+  const next = () => setIndex(i => (i + 1) % QUOTES.length)
+  return { ...QUOTES[index], index, next, many: QUOTES.length > 1 }
 }

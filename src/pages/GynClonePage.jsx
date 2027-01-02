@@ -73,7 +73,7 @@ export default function GynClonePage() {
       </PageHero>
 
       <Split
-        title="What we see patients for"
+        title="From annual exams to fibroids"
         intro={<p>A routine annual visit or something that has been on your mind. Both are good reasons to book.</p>}
       >
         <Entries items={SERVICES} columns={2} />

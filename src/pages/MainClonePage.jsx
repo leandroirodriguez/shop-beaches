@@ -2,11 +2,12 @@
 // shop's coastal palette and type system. Header and footer come from
 // PracticeChrome unchanged.
 
+import { useState } from 'react'
 import { APPOINTMENT_URL } from '../components/PracticeChrome'
 import { PracticePage, PageHero, HeroActions, Rise, Button, ArrowLink, CallOrText } from '../components/practice/kit'
 import { WRAP, H2, LEDE } from '../components/practice/tokens'
 import DayAtSea from '../components/practice/DayAtSea'
-import { REVIEWS_URL, useGoogleRating, useRotatingQuote } from '../content/reviews'
+import { QUOTES, REVIEWS_URL, useGoogleRating, useRotatingQuote } from '../content/reviews'
 
 // Seven practicing physicians, three nurse practitioners, and the founding
 // physician, who retired in August 2026. `slug` is the anchor on /aboutclone.
@@ -77,6 +78,8 @@ const OFFICES = [
 export default function MainClonePage() {
   const reviews = useGoogleRating()
   const featured = useRotatingQuote()
+  // Animate only quotes a reader asked for, not the first pick on load
+  const [moved, setMoved] = useState(false)
 
   return (
     <PracticePage>
@@ -150,12 +153,33 @@ export default function MainClonePage() {
       {/* ---------- A patient review ---------- */}
       <section className="bg-primary text-on-primary">
         <Rise className={`${WRAP} py-14 md:py-24`}>
-          <blockquote className="max-w-4xl">
-            <p className="font-headline text-[1.6rem] md:text-[2.5rem] leading-[1.25]">
-              &ldquo;{featured.quote}&rdquo;
-            </p>
-            <footer className="mt-6 text-on-primary/75">Google review{featured.about ? `, about ${featured.about}` : ''}</footer>
-          </blockquote>
+          {/* Every quote sits in the same grid cell, so the block is always
+              as tall as the longest one and the button never moves. Only
+              the current one is visible or read out. */}
+          <div className="grid max-w-4xl" aria-live="polite">
+            {QUOTES.map((q, i) => (
+              <blockquote
+                key={i}
+                aria-hidden={i !== featured.index}
+                className={`[grid-area:1/1] self-center ${i === featured.index ? (moved ? 'quote-in' : '') : 'invisible'}`}
+              >
+                <p className="font-headline text-[1.6rem] md:text-[2.5rem] leading-[1.25]">
+                  &ldquo;{q.quote}&rdquo;
+                </p>
+                <footer className="mt-6 text-on-primary/75">Google review{q.about ? `, about ${q.about}` : ''}</footer>
+              </blockquote>
+            ))}
+          </div>
+          {featured.many && (
+            <button
+              type="button"
+              onClick={() => { setMoved(true); featured.next() }}
+              className="group mt-5 inline-flex items-center gap-2 py-2 text-on-primary font-medium"
+            >
+              <span className="link-draw">Read another review</span>
+              <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
+            </button>
+          )}
           <p className="mt-10 pt-6 border-t border-on-primary/25 text-on-primary/85">
             Rated {reviews.rating} out of 5 across {reviews.count} Google reviews.{' '}
             <a href={REVIEWS_URL} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-2 py-2 text-on-primary font-medium">

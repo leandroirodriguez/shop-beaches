@@ -22,6 +22,29 @@ export const QUOTES = [
     quote: 'He is very methodical and does a great job with simple procedures as well as robotic surgeries. Although he has a lot of patients, he never seems to be in a hurry to get you out the door.',
     about: 'Dr. Rodriguez',
   },
+  {
+    quote: 'I have nothing but praises for the way she practices medicine. She is so kind, thoughtful, and confident. A true grounding force for a time when you need as much support as possible.',
+    about: 'Dr. Patel',
+  },
+  {
+    quote: 'She takes the time to listen, answer all of my questions, and makes sure I never feel rushed. I really appreciate her bedside manner, attentiveness, and the way she makes you feel heard and valued as a patient.',
+    about: 'Dr. Manek',
+  },
+  {
+    quote: 'As a new patient to Beaches OBGYN, I was treated with kindness by the efficient and friendly staff. Dr. Richmond is knowledgeable and thorough and listened to my concerns and explained everything very well.',
+    about: 'Dr. Richmond',
+  },
+  {
+    quote: 'I’m glad I found Dr. Peter with Beaches OBGYN when I moved to the Jacksonville area. The practice is easy to reach between appts and takes care of my concerns quickly. Dr. Peter is knowledgeable and pleasant. I feel like she has ample time to talk with me and I feel like I’m getting good care.',
+    about: 'Dr. Peter',
+  },
+  {
+    quote: 'Malinda is always comforting and very personable. Malinda connected with me personally and alleviated any stress. Going to the gynecologist can be very nerve racking or awkward, but with proper guidance and an excellent team I never feel that way.',
+    about: 'Malinda Moussa, APRN',
+  },
+  {
+    quote: 'Beaches OBGYN is a great practice for women of all ages and stages. Great location, nice office, wonderful staff.',
+  },
 ]
 
 const format = ({ rating, count }) => ({ rating: rating.toFixed(1), count: count.toLocaleString('en-US') })

@@ -6,6 +6,7 @@ import { APPOINTMENT_URL } from '../components/PracticeChrome'
 import { PracticePage, PageHero, HeroActions, Rise, Button, ArrowLink, CallOrText } from '../components/practice/kit'
 import { WRAP, H2, LEDE } from '../components/practice/tokens'
 import DayAtSea from '../components/practice/DayAtSea'
+import { REVIEWS_URL, useGoogleRating, useRotatingQuote } from '../content/reviews'
 
 // Seven practicing physicians, three nurse practitioners, and the founding
 // physician, who retired in August 2026. `slug` is the anchor on /aboutclone.
@@ -61,15 +62,6 @@ function ProviderStrip() {
   )
 }
 
-const REVIEWS = { rating: '4.8', count: '1,517', url: 'https://share.google/FYrlh9BwE5FjjqBus' }
-
-// One real 5-star Google review, chosen because it names the physician and
-// says something specific.
-const FEATURED_REVIEW = {
-  quote: 'He is very methodical and does a great job with simple procedures as well as robotic surgeries. Although he has a lot of patients, he never seems to be in a hurry to get you out the door.',
-  author: 'Google review, about Dr. Rodriguez',
-}
-
 const FACTS = [
   { label: 'Founded', value: '1997' },
   { label: 'Deliveries', value: 'Baptist Medical Center Beaches' },
@@ -83,6 +75,9 @@ const OFFICES = [
 ]
 
 export default function MainClonePage() {
+  const reviews = useGoogleRating()
+  const featured = useRotatingQuote()
+
   return (
     <PracticePage>
       <PageHero
@@ -143,8 +138,8 @@ export default function MainClonePage() {
               <span className="draw absolute inset-x-0 top-0 h-px bg-outline-variant" />
               <dt className="w-24 shrink-0 text-sm text-on-surface-variant pt-0.5">Reviews</dt>
               <dd className="font-headline text-xl leading-snug">
-                <a href={REVIEWS.url} target="_blank" rel="noopener noreferrer" className="text-primary link-draw">
-                  {REVIEWS.rating} out of 5 from {REVIEWS.count} Google reviews
+                <a href={REVIEWS_URL} target="_blank" rel="noopener noreferrer" className="text-primary link-draw">
+                  {reviews.rating} out of 5 from {reviews.count} Google reviews
                 </a>
               </dd>
             </Rise>
@@ -157,13 +152,13 @@ export default function MainClonePage() {
         <Rise className={`${WRAP} py-14 md:py-24`}>
           <blockquote className="max-w-4xl">
             <p className="font-headline text-[1.6rem] md:text-[2.5rem] leading-[1.25]">
-              &ldquo;{FEATURED_REVIEW.quote}&rdquo;
+              &ldquo;{featured.quote}&rdquo;
             </p>
-            <footer className="mt-6 text-on-primary/75">{FEATURED_REVIEW.author}</footer>
+            <footer className="mt-6 text-on-primary/75">Google review{featured.about ? `, about ${featured.about}` : ''}</footer>
           </blockquote>
           <p className="mt-10 pt-6 border-t border-on-primary/25 text-on-primary/85">
-            Rated {REVIEWS.rating} out of 5 across {REVIEWS.count} Google reviews.{' '}
-            <a href={REVIEWS.url} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-2 py-2 text-on-primary font-medium">
+            Rated {reviews.rating} out of 5 across {reviews.count} Google reviews.{' '}
+            <a href={REVIEWS_URL} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-2 py-2 text-on-primary font-medium">
               <span className="link-draw">Read them on Google</span>
               <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
             </a>
